@@ -31,7 +31,7 @@ public abstract class NQInventoryDialog extends NQButtonDialog implements Invent
     private InventoryItem draggedItem=null;
     private Timer closeTimer;
     private Image dummyItemImage;
-    private boolean changed=false;
+    private boolean changed = true;
 
     protected NQInventoryDialog(Scalable scaler) {
         super(scaler);

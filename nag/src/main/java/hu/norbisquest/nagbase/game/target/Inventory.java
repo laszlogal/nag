@@ -24,7 +24,9 @@ public class Inventory {
 
 	public void put(InventoryItem item) {
 		items.put(item.getId(), item);
-		view.add(item);
+		if (view != null) {
+			view.add(item);
+		}
 	}
 
 	public boolean has(Id id) {
@@ -36,7 +38,9 @@ public class Inventory {
 	}
 
 	public void remove(Id id) {
-		view.remove(items.get(id));
+		if (view != null) {
+			view.remove(items.get(id));
+		}
 		items.remove(id);
 		if (selectedItem != null && isSelected(id)) {
 			selectedItem = null;
