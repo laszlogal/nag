@@ -1,0 +1,15 @@
+{
+  "name": "norbis-quest-browser-tests",
+  "private": true,
+  "engines": {
+    "node": "22.x || 24.x || >=26"
+  },
+  "scripts": {
+    "e2e": "cypress run",
+    "e2e:open": "cypress open",
+    "e2e:serve": "python3 -m http.server 8080 --bind 127.0.0.1 --directory nq1/war"
+  },
+  "devDependencies": {
+    "cypress": "16.6.0"
+  }
+}

@@ -13,7 +13,6 @@
  import hu.norbisquest.nq1.client.NQ1TextsEN;
  import hu.norbisquest.nq1.client.NQ1TextsHUN;
  import hu.norbisquest.nq1.client.data.bundle.Common;
- import hu.norbisquest.nq1.client.factory.InventoryFactory;
  import hu.norbisquest.nq1.client.factory.NQ1Ids;
  import hu.norbisquest.nq1.client.game.actors.Norbi;
  import hu.norbisquest.nqcommon.client.NQStage;
@@ -102,12 +101,6 @@ public abstract class NQ1Stage extends NQStage {
 	void walkOnFloor() {
 		Norbi.get().setWalkSfx(Common.INSTANCE.walk_floor1(),
 				Common.INSTANCE.walk_floor2());
-	}
-
-	@Override
-	public void onInventoryClose() {
-		InventoryFactory.restoreSpeech();
-
 	}
 
 	DoorControl createDoorControl(String label, Look look, ScreenId exitId) {

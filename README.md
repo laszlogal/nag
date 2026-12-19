@@ -105,3 +105,39 @@ Then deployment only requires:
 The destination must already exist and must be dedicated to this web application.
 Deployment copies files in place and deliberately does not delete unrelated or
 older files from the destination.
+
+## Cypress browser tests
+
+Use Node.js 22, 24, or 26+ and run `npm ci` to install the pinned Cypress
+version and its browser binary.
+
+Compile and stage the game (requires the private assets described above):
+
+```shell
+./gradlew :nq1:copyGwtToWar
+npm run e2e:serve
+```
+
+Keep the server running. In another terminal:
+
+```shell
+npm run e2e          # headless tests
+npm run e2e:open     # interactive runner
+```
+
+Alternatively, start `./ci/preview.sh` and point Cypress at that preview:
+
+```shell
+CYPRESS_BASE_URL=http://localhost:8080 npm run e2e
+```
+
+Tests live in `cypress/e2e`. Run an individual stage specification with
+`npm run e2e -- --spec cypress/e2e/boot.cy.js`.
+The initial smoke test checks that the compiled game mounts its interface;
+it does not yet verify gameplay or completion of asset loading.
+
+Keep each stage test independent and establish its prerequisites explicitly.
+Add one continuous walkthrough separately to verify that the stage states are
+reachable through normal play. Browser storage is reset between tests, and
+uncaught application exceptions fail tests. Cypress saves failure screenshots
+under `cypress/screenshots` (ignored by Git).

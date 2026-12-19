@@ -2,7 +2,6 @@ package hu.norbisquest.nq1.client.factory;
 
 import hu.norbisquest.nagbase.common.engine.Command;
 import hu.norbisquest.nagbase.game.App;
-import hu.norbisquest.nagbase.game.StageModel;
 import hu.norbisquest.nagbase.game.command.Cmd;
 import hu.norbisquest.nagbase.game.command.OneShotCommand;
 import hu.norbisquest.nagbase.game.command.TakeCommand;
@@ -10,14 +9,13 @@ import hu.norbisquest.nagbase.game.target.HotSpot;
 import hu.norbisquest.nagbase.game.target.HotSpot.Id;
 import hu.norbisquest.nagbase.game.target.InventoryItem;
 import hu.norbisquest.nagbase.game.target.ItemFactory;
+import hu.norbisquest.nagbase.game.target.ItemResource;
 import hu.norbisquest.nq1.client.NQ1Settings;
 import hu.norbisquest.nq1.client.data.bundle.Inventory;
 import hu.norbisquest.nq1.client.data.model.InventoryModel;
 import hu.norbisquest.nq1.client.data.model.InventoryModel.Ids;
 import hu.norbisquest.nq1.client.data.speech.INV;
 import hu.norbisquest.nq1.client.game.actors.Norbi;
-import hu.norbisquest.nq1.client.game.stages.NQ1Stage;
-import hu.norbisquest.nqcommon.client.NQApp;
 import hu.norbisquest.nqcommon.client.control.ItemControl;
 
 import java.util.ArrayList;
@@ -37,12 +35,12 @@ public final class InventoryFactory implements ItemFactory {
 			@Override
 			public List<Command> onExamine(int x, int y) {
 				if (NQ1Settings.get().isSleeveOpened()) {
-					return Norbi.sayAll(INV.THERE_WAS_MY_MONEY);
+					return sayAll(INV.THERE_WAS_MY_MONEY);
 				}
 
-                List<Command> list = new ArrayList<>(Norbi.sayAll(INV.MY_SLEEVE, INV.NO_CRASH_BUT_KEY));
+                List<Command> list = new ArrayList<>(sayAll(INV.MY_SLEEVE, INV.NO_CRASH_BUT_KEY));
 				if (!App.getInventory().has(Ids.SLEEVE_KEY)) {
-					list.add(Norbi.say(INV.WONDER_WHERE_IT_IS));
+					list.add(say(INV.WONDER_WHERE_IT_IS));
 					list.add(new OneShotCommand() {
 
 						@Override
@@ -59,12 +57,12 @@ public final class InventoryFactory implements ItemFactory {
 			@Override
 			public List<Command> onInventory(HotSpot.Id id) {
 				if (NQ1Settings.get().isSleeveOpened()) {
-					return Norbi.sayAll(INV.ALREADY_OPEN);
+					return sayAll(INV.ALREADY_OPEN);
 				}
 
 				if (id == InventoryModel.Ids.SLEEVE_KEY) {
 					return Cmd.list(
-							Norbi.sayAll(INV.OPEN_SESAMI, INV.ONLY_1900HUF, INV.HUNDRED_NEEDED),
+							sayAll(INV.OPEN_SESAMI, INV.ONLY_1900HUF, INV.HUNDRED_NEEDED),
 							new TakeCommand(createMoney()),
 							Cmd.resetMode(),
 							new OneShotCommand() {
@@ -93,13 +91,13 @@ public final class InventoryFactory implements ItemFactory {
 
 			@Override
 			public List<Command> onExamine(int x, int y) {
-				return Norbi.sayAll(INV.MY_SLEEVE_KEY);
+				return sayAll(INV.MY_SLEEVE_KEY);
 			}
 
 			@Override
 			public List<Command> onInventory(HotSpot.Id id) {
 				if (id == InventoryModel.Ids.SLEEVE) {
-					return Norbi.saySimple(INV.WORKS_REVERSE);
+					return sayAll(INV.WORKS_REVERSE);
 				}
 				return null;
 			}
@@ -121,7 +119,7 @@ public final class InventoryFactory implements ItemFactory {
 			@Override
 			public List<Command> onExamine(int x, int y) {
 				return Cmd.list(
-						Norbi.say(INV.LET_ME_SEE),
+						say(INV.LET_ME_SEE),
 						Norbi.say(moneyToString()));
 
 			}
@@ -134,51 +132,51 @@ public final class InventoryFactory implements ItemFactory {
 	}
 
 	private static InventoryItem createToiletPaper() {
-		return NQApp.createItemExamineOnly(InventoryModel.toilet_paper(), INV.DONT_FORGET_TO_REPLACE);
+		return createItemExamineOnly(InventoryModel.toilet_paper(), INV.DONT_FORGET_TO_REPLACE);
 	}
 
 	private static InventoryItem createToiletBrush() {
-		return NQApp.createItemExamineOnly(InventoryModel.toilet_brush(), INV.DONT_FORGET_TO_TAKE_HOME);
+		return createItemExamineOnly(InventoryModel.toilet_brush(), INV.DONT_FORGET_TO_TAKE_HOME);
 
 	}
 
 	private static InventoryItem createToiletChain() {
-		return NQApp.createItemExamineOnly(InventoryModel.toilet_chain(), INV.HOPE_NOBODYS_ON_TOILET_HOME);
+		return createItemExamineOnly(InventoryModel.toilet_chain(), INV.HOPE_NOBODYS_ON_TOILET_HOME);
 	}
 
 	private static InventoryItem createTicket() {
-		return NQApp.createItemExamineOnly(InventoryModel.ticket(), INV.TOO_MUCH_FOR_THIS);
+		return createItemExamineOnly(InventoryModel.ticket(), INV.TOO_MUCH_FOR_THIS);
 	}
 
 	private static InventoryItem createUsedTicket() {
-		return NQApp.createItemExamineOnly(InventoryModel.used_ticket(), INV.USELESS);
+		return createItemExamineOnly(InventoryModel.used_ticket(), INV.USELESS);
 	}
 
 	private static InventoryItem createSandwitch() {
-		return NQApp.createItemExamineOnly(InventoryModel.sandwitch(),
+		return createItemExamineOnly(InventoryModel.sandwitch(),
 				INV.LOOKS_NEW, INV.DUNNO_WHY_TRASHED);
 	}
 
 	private static InventoryItem createCigarette() {
-		return NQApp.createItemExamineOnly(InventoryModel.cigarette(), INV.CIGAR_FROM_ABROAD);
+		return createItemExamineOnly(InventoryModel.cigarette(), INV.CIGAR_FROM_ABROAD);
 	}
 
 	private static InventoryItem createAlcohol() {
-		return NQApp.createItemExamineOnly(InventoryModel.alcohol(), INV.NONAME_BEER);
+		return createItemExamineOnly(InventoryModel.alcohol(), INV.NONAME_BEER);
 	}
 
 	private static InventoryItem createNewspaper() {
-		return NQApp.createItemExamineOnly(InventoryModel.newspaper(),
+		return createItemExamineOnly(InventoryModel.newspaper(),
 				INV.DM_EXCLUSIVE, INV.THERE_ARTICLE);
 
 	}
 
 	private static InventoryItem createSnips() {
-		return NQApp.createItemExamineOnly(InventoryModel.snips(), INV.STRONG_SNIPS);
+		return createItemExamineOnly(InventoryModel.snips(), INV.STRONG_SNIPS);
 	}
 
 	private static InventoryItem createFuse() {
-		return NQApp.createItemExamineOnly(InventoryModel.fuse(), INV.FUSE_AT_LAST);
+		return createItemExamineOnly(InventoryModel.fuse(), INV.FUSE_AT_LAST);
 	}
 
 	@Override
@@ -193,20 +191,37 @@ public final class InventoryFactory implements ItemFactory {
 		}
 	}
 
-	public static void setInventorySpeech() {
-		Norbi.get().setLines(Inventory.INSTANCE.nLines());
-		Norbi.get().setAudio(Inventory.Data.norbi());
+	private static InventoryItem createItemExamineOnly(ItemResource resource, INV... lines) {
+		InventoryItem item = new InventoryItem(resource);
+		item.setControl(new ItemControl() {
+			@Override
+			public List<Command> onExamine(int x, int y) {
+				return sayAll(lines);
+			}
+		});
+		return item;
 	}
 
-	public static void restoreSpeech() {
-		StageModel res = NQ1Stage.current().getResource();
-		if (res.heroAudio != null) {
-			Norbi.get().setAudio(res.heroAudio);
-		}
+	private static final class Dialogue {
+		private static final String[] LINES = Inventory.INSTANCE.nLines().getText().split("\n");
+	}
 
-		if (res.heroLines != null) {
-			Norbi.get().setLines(res.heroLines);
+	private static Command say(INV line) {
+		int index = line.value() - 1;
+		String text = Dialogue.LINES[index];
+		if (App.isDebug()) {
+			text += "(" + line + " " + line.value() + ")";
 		}
+		Norbi norbi = Norbi.get();
+		return norbi.sayEnum(text, Inventory.Data.norbi().get(index), norbi.getTalkDirection());
+	}
+
+	private static List<Command> sayAll(INV... lines) {
+		List<Command> commands = new ArrayList<>();
+		for (INV line : lines) {
+			commands.add(say(line));
+		}
+		return commands;
 	}
 
 	@Override

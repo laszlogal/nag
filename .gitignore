@@ -62,3 +62,9 @@ tmp/
 
 # Python integration test caches
 __pycache__/
+
+# Cypress and npm
+node_modules/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/

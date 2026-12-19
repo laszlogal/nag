@@ -399,9 +399,6 @@ public abstract class Stage extends Screen
 		}
 	}
 
-	public void onInventoryClose() {
-	}
-
 	public abstract void reset();
 
 	@Override

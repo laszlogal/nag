@@ -12,7 +12,6 @@ import com.google.gwt.user.client.ui.*;
 import hu.norbisquest.nagbase.common.engine.Command;
 import hu.norbisquest.nagbase.game.App;
 import hu.norbisquest.nagbase.game.App.GameModes;
-import hu.norbisquest.nagbase.game.Stage;
 import hu.norbisquest.nagbase.game.gui.Scalable;
 import hu.norbisquest.nagbase.game.target.InventoryItem;
 import hu.norbisquest.nagbase.game.target.InventoryView;
@@ -298,10 +297,6 @@ public abstract class NQInventoryDialog extends NQButtonDialog implements Invent
 	@Override
 	public void onClose(CloseEvent event) {
         closeTimer.cancel();
-        Stage stage = App.getCurrentStage();
-		if (stage != null) {
-			stage.onInventoryClose();
-		}
 	}
 
 	private void onChange() {
