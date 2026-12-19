@@ -49,7 +49,7 @@ public class Punk extends ActorTarget {
 
 	@Override
 	protected void addAnimations() {
-		setTalkAnimation(VRKFront.INSTANCE.punk(), VRKFront.Data.punk_talk);
+		setTalkAnimation(VRKFront.INSTANCE.punk(), VRKFront.Data.punk_talk());
 		addAnimation(GRAB, VRKFront.INSTANCE.punk_grab());
 		changeAnimation(NORMAL);
 		stop();

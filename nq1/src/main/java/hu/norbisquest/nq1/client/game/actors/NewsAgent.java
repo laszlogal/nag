@@ -19,7 +19,7 @@ public class NewsAgent extends ActorTarget {
 
 	@Override
 	protected void addAnimations() {
-		setTalkAnimation(NewsStand.INSTANCE.newsagent_sit(), NewsStand.Data.newsagent_talk);
+		setTalkAnimation(NewsStand.INSTANCE.newsagent_sit(), NewsStand.Data.newsagent_talk());
 		changeAnimation(NORMAL);
 		stop();
 	}

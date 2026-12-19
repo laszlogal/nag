@@ -42,7 +42,7 @@ public class VRKFrontModel extends StageModel {
 		stageItems.add(door());
 
 		autoPlayMusic = true;
-		heroAudio = VRKFront.Data.norbi;
+		heroAudio = VRKFront.Data.norbi();
 		heroLines = VRKFront.INSTANCE.nLines();
 
 		setGraph(VRKFront.INSTANCE.graph());

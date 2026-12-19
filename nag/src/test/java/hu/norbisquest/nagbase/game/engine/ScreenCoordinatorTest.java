@@ -290,6 +290,7 @@ public class ScreenCoordinatorTest {
 
         @Override
         public void presentWhenReady(StagedScreen next, TransitionEffect effect,
+                                     ScreenId referer, boolean firstVisit,
                                      ScreenPresentationCallback callback) {
             if (replaceFailure != null) {
                 throw replaceFailure;
@@ -336,6 +337,11 @@ public class ScreenCoordinatorTest {
 
     private static final class RecordingStateStore implements ScreenStateStore {
         private final List<Commit> commits = new ArrayList<>();
+
+        @Override
+        public boolean isVisited(ScreenId id) {
+            return commits.stream().anyMatch(commit -> commit.current.equals(id));
+        }
 
         @Override
         public void commit(ScreenId referer, ScreenId current) {
@@ -388,7 +394,7 @@ public class ScreenCoordinatorTest {
         }
 
         @Override
-        public void enter() {
+        public void enter(ScreenId referer, boolean firstVisit) {
         }
 
         @Override

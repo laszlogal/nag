@@ -25,7 +25,7 @@ public class NewsStandModel extends StageModel {
 		ambientNoise = Common.INSTANCE.suburb_noise();
 
 		autoPlayMusic = false;
-		heroAudio = NewsStand.Data.norbi;
+		heroAudio = NewsStand.Data.norbi();
 		heroLines = NewsStand.INSTANCE.nLines();
 		addHotSpot(NewsStand.HotSpots.TRASH, NQ1Texts.s05_trash, 170, 215);
 		addHotSpot(NewsStand.HotSpots.NEWSPAPERS1, NQ1Texts.s05_newspaper, 360, 140);

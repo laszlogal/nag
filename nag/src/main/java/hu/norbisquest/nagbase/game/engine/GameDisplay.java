@@ -1,6 +1,7 @@
 package hu.norbisquest.nagbase.game.engine;
 
 import hu.norbisquest.nagbase.common.engine.GameScreen;
+import hu.norbisquest.nagbase.common.engine.ScreenId;
 import hu.norbisquest.nagbase.common.engine.TransitionEffect;
 import hu.norbisquest.nagbase.core.NAGObject;
 import hu.norbisquest.nagbase.game.Stage;
@@ -16,9 +17,7 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
     private PendingScreen pendingScreen;
     private final ScreenTransitionPresenter transitionPresenter;
     private final double readyTimeoutMs;
-    private TransitionEffect transitionEffect;
-    private ScreenPresentationCallback entryCallback;
-    private boolean changed;
+    private PendingScreen enteringScreen;
     private boolean paused;
     private final List<ScreenChangeListener> screenChangeListeners = new ArrayList<>();
 
@@ -38,7 +37,6 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
         }
         this.transitionPresenter = transitionPresenter;
         this.readyTimeoutMs = readyTimeoutMs;
-        changed = false;
     }
 
     void addScreenChangeListener(ScreenChangeListener listener) {
@@ -57,7 +55,7 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
         if (paused) {
             return;
         }
-        if (changed) {
+        if (enteringScreen != null) {
             enterCurrentScreen();
         } else {
             executeScreen(timestamp);
@@ -89,9 +87,7 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
         destroyPendingScreen();
         StagedScreen current = stagedScreen;
         stagedScreen = null;
-        transitionEffect = null;
-        entryCallback = null;
-        changed = false;
+        enteringScreen = null;
         paused = false;
         screenChangeListeners.clear();
         if (current != null) {
@@ -114,7 +110,6 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
     }
 
     private void notifyScreenChanged(GameScreen screen) {
-        changed = true;
         for (ScreenChangeListener listener: screenChangeListeners) {
             listener.onScreenChanged(screen);
         }
@@ -128,6 +123,7 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
 
     @Override
     public void presentWhenReady(StagedScreen screen, TransitionEffect effect,
+                                 ScreenId referer, boolean firstVisit,
                                  ScreenPresentationCallback callback) {
         if (screen == null) {
             throw new IllegalArgumentException("Staged screen must not be null");
@@ -141,7 +137,7 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
         if (callback == null) {
             throw new IllegalArgumentException("callback must not be null");
         }
-        if (pendingScreen != null || entryCallback != null) {
+        if (pendingScreen != null || enteringScreen != null) {
             throw new IllegalStateException("A screen presentation is already in progress");
         }
 
@@ -150,7 +146,7 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
             throw new IllegalArgumentException("Staged screen must contain a screen");
         }
         gameScreen.setInputEnabled(false);
-        pendingScreen = new PendingScreen(screen, effect, callback);
+        pendingScreen = new PendingScreen(screen, effect, referer, firstVisit, callback);
     }
 
     @Override
@@ -190,7 +186,7 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
         pendingScreen = null;
         try {
             pending.screen.activate();
-            replaceScreen(pending.screen, pending.effect, pending.callback);
+            replaceScreen(pending);
         } catch (Throwable cause) {
             if (stagedScreen != pending.screen) {
                 destroy(pending.screen, cause);
@@ -214,15 +210,12 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
         }
     }
 
-    private void replaceScreen(StagedScreen screen, TransitionEffect effect,
-                               ScreenPresentationCallback callback) {
-
+    private void replaceScreen(PendingScreen pending) {
         StagedScreen previous = stagedScreen;
-        stagedScreen = screen;
-        transitionEffect = effect;
-        entryCallback = callback;
+        stagedScreen = pending.screen;
+        enteringScreen = pending;
         paused = false;
-        GameScreen gameScreen = screen.getScreen();
+        GameScreen gameScreen = pending.screen.getScreen();
         try {
             notifyScreenChanged(gameScreen);
             if (gameScreen instanceof Stage) {
@@ -236,29 +229,25 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
     }
 
     private void enterCurrentScreen() {
-        ScreenPresentationCallback callback = entryCallback;
+        PendingScreen entry = enteringScreen;
         try {
-            transitionPresenter.present(transitionEffect);
-            currentScreen().enter();
+            transitionPresenter.present(entry.effect);
+            currentScreen().enter(entry.referer, entry.firstVisit);
             currentScreen().setInputEnabled(true);
         } catch (Throwable cause) {
-            changed = false;
-            entryCallback = null;
-            callback.onFailure(cause);
+            enteringScreen = null;
+            entry.callback.onFailure(cause);
             return;
         }
-        changed = false;
-        entryCallback = null;
-        callback.onPresented();
+        enteringScreen = null;
+        entry.callback.onPresented();
     }
 
     private void destroyUnenteredScreen() {
-        if (entryCallback == null) {
+        if (enteringScreen == null) {
             return;
         }
-        entryCallback = null;
-        changed = false;
-        transitionEffect = null;
+        enteringScreen = null;
         StagedScreen unentered = stagedScreen;
         stagedScreen = null;
         if (unentered != null) {
@@ -283,13 +272,18 @@ public class GameDisplay extends NAGObject implements ScreenHost, LoopTarget {
     private static final class PendingScreen {
         private final StagedScreen screen;
         private final TransitionEffect effect;
+        private final ScreenId referer;
+        private final boolean firstVisit;
         private final ScreenPresentationCallback callback;
         private double startedAt = Double.NaN;
 
         private PendingScreen(StagedScreen screen, TransitionEffect effect,
+                              ScreenId referer, boolean firstVisit,
                               ScreenPresentationCallback callback) {
             this.screen = screen;
             this.effect = effect;
+            this.referer = referer;
+            this.firstVisit = firstVisit;
             this.callback = callback;
         }
     }

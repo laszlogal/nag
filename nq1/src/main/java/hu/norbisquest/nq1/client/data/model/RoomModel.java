@@ -29,7 +29,7 @@ public class RoomModel extends StageModel {
 
 		music = Common.INSTANCE.warren_music();
 		autoPlayMusic = false;
-		heroAudio = Room.Data.norbi;
+		heroAudio = Room.Data.norbi();
 		heroLines = Room.INSTANCE.nLines();
 
 		setGraph(Room.INSTANCE.graph());

@@ -228,22 +228,16 @@ public abstract class Settings extends NAGObject {
 
 	public void setReferer(ScreenId referer) {
 		this.refererId = referer;
-		visit(referer);
 	}
 
-	private void visit(ScreenId id) {
-		visitedIds.add(id);
-		App.debug("Screens visited: " + visitedIds);
+	public void commitScreenVisit(ScreenId referer, ScreenId current) {
+		visitedIds.add(Objects.requireNonNull(current, "current"));
+		refererId = referer;
+		screenId = current;
 	}
 
-	private boolean isVisited(ScreenId id) {
-		boolean result = visitedIds.contains(id);
-		App.debug(id + " visited: " + result);
-		return result;
-	}
-
-	public boolean isScreenVisited() {
-		return isVisited(screenId);
+	public boolean isVisited(ScreenId id) {
+		return visitedIds.contains(id);
 	}
 
 	public SpeechMode getSpeechMode() {

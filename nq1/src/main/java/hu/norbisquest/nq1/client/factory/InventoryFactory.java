@@ -195,7 +195,7 @@ public final class InventoryFactory implements ItemFactory {
 
 	public static void setInventorySpeech() {
 		Norbi.get().setLines(Inventory.INSTANCE.nLines());
-		Norbi.get().setAudio(Inventory.Data.norbi);
+		Norbi.get().setAudio(Inventory.Data.norbi());
 	}
 
 	public static void restoreSpeech() {

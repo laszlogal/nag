@@ -362,7 +362,7 @@ public class S06BusStop extends NQ1Stage {
 		walkOnFloor();
 		getStageItem(BusStop.HotSpots.FRONT_DOOR).setVisible(false);
 		getStageItem(BusStop.HotSpots.BACK_DOOR).setVisible(false);
-		ScreenId referer = NQ1Settings.get().getReferer();
+		ScreenId referer = getReferer();
 		if (referer == NQ1Ids.BusFront) {
 			busCommand = new BusToRockKlubCommand();
 			addCommand(Norbi.Cmd.putTo("C"));

@@ -30,7 +30,7 @@ public class BusStopModel extends StageModel {
 		ambientNoise = Common.INSTANCE.suburb_noise();
 
 		autoPlayMusic = false;
-		heroAudio = BusStop.Data.norbi;
+		heroAudio = BusStop.Data.norbi();
 		heroLines = BusStop.INSTANCE.nLines();
 		addHotSpot(BusStop.HotSpots.SEAT, NQ1Texts.s06_seat, 320, 300);
 		addHotSpot(BusStop.HotSpots.TRASH, NQ1Texts.s06_trash, 570, 240);

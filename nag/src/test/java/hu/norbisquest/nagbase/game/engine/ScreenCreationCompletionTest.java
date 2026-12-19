@@ -109,7 +109,7 @@ public class ScreenCreationCompletionTest {
         }
 
         @Override
-        public void enter() {
+        public void enter(ScreenId referer, boolean firstVisit) {
         }
 
         @Override

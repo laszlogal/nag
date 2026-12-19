@@ -62,11 +62,11 @@ public class Szurdi extends ActorTarget {
 
 	@Override
 	protected void addAnimations() {
-		setTalkAnimation(RockKlub.INSTANCE.szurdi_sit(), RockKlub.Data.szurdi_talk);
+		setTalkAnimation(RockKlub.INSTANCE.szurdi_sit(), RockKlub.Data.szurdi_talk());
 		addAnimation(GRAB, RockKlub.INSTANCE.szurdi_grab());
 		addAnimation(READ, RockKlub.INSTANCE.szurdi_read());
 		addAnimation(NEWSPAPER_GRAB, RockKlub.INSTANCE.szurdi_newspaper_grab());
-		addAnimation(NEWSPAPER_TALK, RockKlub.Data.szurdi_newspaper_talk, getTalkSpeed());
+		addAnimation(NEWSPAPER_TALK, RockKlub.Data.szurdi_newspaper_talk(), getTalkSpeed());
 		changeAnimation(NORMAL);
 	}
 

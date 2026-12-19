@@ -29,7 +29,7 @@ public class S11PlayBass extends NQ1Stage {
 
 	public S11PlayBass(StageFactory factory) {
 		super(factory);
-		boom = new NAGAnimation(PlayBass.Data.boom);
+		boom = new NAGAnimation(PlayBass.Data.boom());
 		boom.setLoop(false);
 		boomLayer = new Layer();
 		boomLayer.setZIndex(Layer.Z_FOREGROUND2);

@@ -51,7 +51,8 @@ public abstract class GameBuilder {
                 screenFactory,
                 display,
                 new SettingsScreenStateStore(App.getSettings()),
-                new GwtFatalErrorHandler(gui.getContent(), gameLoop, display));
+                new GwtFatalErrorHandler(gui.getContent(), gameLoop, display),
+                App.getSettings().getReferer());
         engine = new Engine(gameLoop, display, coordinator);
         engine.addScreenChangeListener(gui);
         coordinator.navigateTo(App.getSettings().getStartId());

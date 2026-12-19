@@ -34,7 +34,7 @@ public class ToiletModel extends StageModel {
 
 		music = Common.INSTANCE.warren_music();
 		autoPlayMusic = false;
-		heroAudio = Toilet.Data.norbi;
+		heroAudio = Toilet.Data.norbi();
 		heroLines = Toilet.INSTANCE.nLines();
 		addHotSpot(Toilet.HotSpots.DOOR, NQ1Texts.s03_door, 200, 210);
 		addHotSpot(Toilet.HotSpots.LAMP, NQ1Texts.s03_lamp, 210, 45);

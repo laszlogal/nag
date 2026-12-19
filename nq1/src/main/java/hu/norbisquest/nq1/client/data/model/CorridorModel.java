@@ -15,7 +15,7 @@ public class CorridorModel extends StageModel {
 
 		music = Common.INSTANCE.warren_music();
 		autoPlayMusic = true;
-		heroAudio = Corridor.Data.norbi;
+		heroAudio = Corridor.Data.norbi();
 		heroLines = Corridor.INSTANCE.nLines();
 		addHotSpot(Corridor.HotSpots.WARDROBE, NQ1Texts.s02_wardrobe, 90, 190);
 		addHotSpot(Corridor.HotSpots.SHOES, NQ1Texts.s02_shoes, 135, 295);

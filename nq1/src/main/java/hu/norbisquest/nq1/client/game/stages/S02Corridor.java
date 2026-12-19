@@ -1,7 +1,6 @@
 package hu.norbisquest.nq1.client.game.stages;
 
 import hu.norbisquest.nagbase.common.game.StageFactory;
-import hu.norbisquest.nagbase.game.App;
 import hu.norbisquest.nagbase.game.command.Cmd;
 import hu.norbisquest.nagbase.game.command.Cmd.Look;
 import hu.norbisquest.nagbase.game.target.HotSpot;
@@ -19,13 +18,13 @@ public class S02Corridor extends NQ1Stage {
 	@Override
 	protected void onStageReady(boolean isFirst) {
 		walkOnFloor();
-		if (App.getSettings().getReferer() == NQ1Ids.Room) {
+		if (getReferer() == NQ1Ids.Room) {
 			Norbi.get().putTo("ROOM");
 			addCommand(Norbi.walk(getGraph().getVertex("S")));
 			addCommand(Norbi.Cmd.turnLeft());
 		} else
 
-		if (App.getSettings().getReferer() == NQ1Ids.HouseFront) {
+		if (getReferer() == NQ1Ids.HouseFront) {
 			Norbi.get().putTo("DOOR");
 			addCommand(Norbi.Cmd.turnFront());
 

@@ -9,7 +9,9 @@ import hu.norbisquest.nagbase.core.ResourceScope;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.Assert.*;
 
@@ -17,6 +19,54 @@ import static org.junit.Assert.*;
 public class ScreenLifecycleIntegrationTest {
 
     private static final int RESOURCES_PER_SCREEN = 3;
+
+    @Test
+    public void roomCorridorRoomUsesFirstVisitAndActualReferrerAtEntry() {
+        Fixture fixture = new Fixture();
+
+        TrackedScreen firstRoom = fixture.navigateAndEnter(TestId.ROOM).screen;
+        assertTrue(firstRoom.firstVisit);
+        assertNull(firstRoom.referer);
+        assertTrue(fixture.stateStore.isVisited(TestId.ROOM));
+
+        TrackedScreen corridor = fixture.navigateAndEnter(TestId.CORRIDOR).screen;
+        assertTrue(corridor.firstVisit);
+        assertSame(TestId.ROOM, corridor.referer);
+        assertTrue(fixture.stateStore.isVisited(TestId.CORRIDOR));
+
+        TrackedScreen returningRoom = fixture.navigateAndEnter(TestId.ROOM).screen;
+        assertFalse(returningRoom.firstVisit);
+        assertSame(TestId.CORRIDOR, returningRoom.referer);
+        assertSame(TestId.CORRIDOR, fixture.stateStore.referer);
+        assertSame(TestId.ROOM, fixture.stateStore.current);
+    }
+
+    @Test
+    public void failedEntryLeavesDestinationUnvisitedForANewEngine() {
+        Fixture fixture = new Fixture();
+        fixture.navigateAndEnter(TestId.ROOM);
+
+        fixture.coordinator.navigateTo(TestId.CORRIDOR);
+        TrackedScreen failing = fixture.factory.complete(TestId.CORRIDOR, true, true).screen;
+        fixture.display.update(fixture.nextTimestamp());
+        assertFalse(fixture.stateStore.isVisited(TestId.CORRIDOR));
+        fixture.display.update(fixture.nextTimestamp());
+
+        assertEquals(ScreenCoordinator.State.STOPPED, fixture.coordinator.getState());
+        assertEquals("enter failed", fixture.failures.get(0).getMessage());
+        assertTrue(failing.firstVisit);
+        assertSame(TestId.ROOM, failing.referer);
+        assertFalse(fixture.stateStore.isVisited(TestId.CORRIDOR));
+        assertSame(TestId.ROOM, fixture.stateStore.current);
+        assertNull(fixture.stateStore.referer);
+
+        Fixture restarted = new Fixture(GameDisplay.DEFAULT_READY_TIMEOUT_MS,
+                fixture.stateStore, TestId.ROOM);
+        TrackedScreen retried = restarted.navigateAndEnter(TestId.CORRIDOR).screen;
+        assertTrue(retried.firstVisit);
+        assertSame(TestId.ROOM, retried.referer);
+        assertTrue(restarted.stateStore.isVisited(TestId.CORRIDOR));
+    }
 
     @Test
     public void repeatedNavigationKeepsOnlyCurrentScreenResourcesAlive() {
@@ -154,6 +204,7 @@ public class ScreenLifecycleIntegrationTest {
         private final ManualFactory factory =
                 new ManualFactory(resources, containers);
         private final List<Throwable> failures = new ArrayList<>();
+        private final InMemoryScreenStateStore stateStore;
         private final GameDisplay display;
         private final ScreenCoordinator coordinator;
         private final Engine engine;
@@ -164,15 +215,22 @@ public class ScreenLifecycleIntegrationTest {
         }
 
         private Fixture(double readyTimeoutMs) {
+            this(readyTimeoutMs, new InMemoryScreenStateStore(), null);
+        }
+
+        private Fixture(double readyTimeoutMs, InMemoryScreenStateStore stateStore,
+                        ScreenId initialReferer) {
+            this.stateStore = stateStore;
             display = new GameDisplay(effect -> { }, readyTimeoutMs);
             coordinator = new ScreenCoordinator(
                     factory,
                     display,
-                    (referer, current) -> { },
+                    stateStore,
                     (failedScreen, cause) -> {
                         failures.add(cause);
                         display.destroy();
-                    });
+                    },
+                    initialReferer);
             GameLoop loop = new GameLoop(display, callback -> { }, 60);
             engine = new Engine(loop, display, coordinator);
         }
@@ -189,6 +247,24 @@ public class ScreenLifecycleIntegrationTest {
         private double nextTimestamp() {
             timestamp += 10.0;
             return timestamp;
+        }
+    }
+
+    private static final class InMemoryScreenStateStore implements ScreenStateStore {
+        private final Set<ScreenId> visited = new HashSet<>();
+        private ScreenId current;
+        private ScreenId referer;
+
+        @Override
+        public boolean isVisited(ScreenId id) {
+            return visited.contains(id);
+        }
+
+        @Override
+        public void commit(ScreenId referer, ScreenId current) {
+            this.referer = referer;
+            this.current = current;
+            visited.add(current);
         }
     }
 
@@ -295,6 +371,8 @@ public class ScreenLifecycleIntegrationTest {
         private final boolean failOnEnter;
         private final ResourceLedger resources;
         private boolean destroyed;
+        private ScreenId referer;
+        private boolean firstVisit;
 
         private TrackedScreen(ScreenId id, boolean ready,
                               boolean failOnEnter,
@@ -327,7 +405,9 @@ public class ScreenLifecycleIntegrationTest {
         }
 
         @Override
-        public void enter() {
+        public void enter(ScreenId referer, boolean firstVisit) {
+            this.referer = referer;
+            this.firstVisit = firstVisit;
             if (failOnEnter) {
                 throw new IllegalStateException("enter failed");
             }

@@ -27,7 +27,7 @@ public class RockKlubModel extends StageModel {
 		ambientNoise = Common.INSTANCE.rockklub_noise();
 
 		autoPlayMusic = false;
-		heroAudio = RockKlub.Data.norbi;
+		heroAudio = RockKlub.Data.norbi();
 		heroLines = RockKlub.INSTANCE.nLines();
 
 		addHotSpot(RockKlub.HotSpots.CLUBCHAIR, NQ1Texts.s09_clubchair, 340, 250);

@@ -3,7 +3,6 @@ package hu.norbisquest.nq1.client.game.stages;
 import com.google.gwt.user.client.Random;
 import hu.norbisquest.nagbase.common.engine.Command;
 import hu.norbisquest.nagbase.common.game.StageFactory;
-import hu.norbisquest.nagbase.game.App;
 import hu.norbisquest.nagbase.game.SpeechEnum;
 import hu.norbisquest.nagbase.game.command.Cmd;
 import hu.norbisquest.nagbase.game.command.Cmd.Look;
@@ -162,7 +161,7 @@ public class S08VRKFront extends NQ1Stage {
 	@Override
 	protected void onStageReady(boolean isFirst) {
 		door = getStageItem(VRKFront.HotSpots.DOOR);
-		if (App.getSettings().getReferer() == NQ1Ids.RockKlub) {
+		if (getReferer() == NQ1Ids.RockKlub) {
 			Norbi.get().putTo("S");
 			addCommand(Norbi.Cmd.turnFront());
 		} else {

@@ -55,6 +55,22 @@ production GWT compilation. It is removed after the build and deliberately does
 not reuse a Gradle cache. The repository and asset locations can be overridden
 with `CI_REPOSITORY_URL` and `NQ1_ASSETS_REPOSITORY`.
 
+### Browser preview
+
+To run the same clean-room build and serve the compiled game locally:
+
+```shell
+./ci/preview.sh
+```
+
+When the build finishes, open <http://localhost:8080/nq1.html>. The preview is
+bound to localhost and remains available until you press `Ctrl+C`. To use a
+different host port:
+
+```shell
+CI_PREVIEW_PORT=8090 ./ci/preview.sh
+```
+
 ## Deploying the GWT output
 
 To copy the generated output from `nq1/build/gwt/war` into the checked-out

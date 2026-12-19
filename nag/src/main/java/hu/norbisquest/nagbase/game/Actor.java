@@ -82,7 +82,6 @@ public abstract class Actor extends MultiAnimation implements Loadable {
 			@Override
 			public void onSuccess() {
 				addAnimations();
-				addStageDependentAnimations();
 			}
 
 			@Override
@@ -93,9 +92,6 @@ public abstract class Actor extends MultiAnimation implements Loadable {
 	}
 
 	protected abstract void addAnimations();
-	protected void addStageDependentAnimations() {
-	    // empty by default.
-    }
 
 	private ActTarget getActTarget() {
 		return (ActTarget) target;

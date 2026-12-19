@@ -8,6 +8,8 @@ import hu.norbisquest.nq1.client.NQ1Settings;
 import hu.norbisquest.nq1.client.data.model.ActorModel;
 import hu.norbisquest.nq1.client.factory.NQ1Ids;
 
+import java.util.EnumSet;
+
 public class Norbi extends Hero {
 	public static class Cmd extends Hero.Cmd {
 		public static Command setRole(final Role role) {
@@ -103,52 +105,45 @@ public class Norbi extends Hero {
 
 	@Override
 	protected void addAnimations() {
-		addAnimationPreloaded(WALK_FRONT, NorbiFrames.Data.fronts, getWalkAnimSpeed(),true);
-		addAnimationPreloaded(WALK_BACK, NorbiFrames.Data.backs, getWalkAnimSpeed(), true);
-		addAnimationPreloaded(WALK_LEFT, NorbiFrames.Data.lefts, getWalkAnimSpeed(), true);
-		addAnimationPreloaded(WALK_RIGHT, NorbiFrames.Data.rights, getWalkAnimSpeed(), true);
-		addAnimationPreloaded(GRAB_FRONT, NorbiFrames.Data.grab_fronts, WALK_SPEED);
-		addAnimationPreloaded(GRAB_LEFT, NorbiFrames.Data.grab_lefts, WALK_SPEED);
-		addAnimationPreloaded(GRAB_RIGHT, NorbiFrames.Data.grab_rights, WALK_SPEED);
-		addAnimationPreloaded(TALK_FRONT, NorbiFrames.Data.talk_fronts, TALK_SPEED);
-		addAnimationPreloaded(TALK_BACK, NorbiFrames.Data.talk_backs, TALK_SPEED);
-		addAnimationPreloaded(TALK_LEFT, NorbiFrames.Data.talk_lefts, TALK_SPEED);
-		addAnimationPreloaded(TALK_RIGHT, NorbiFrames.Data.talk_rights, TALK_SPEED);
-		addAnimationPreloaded(SQUAT_TALK_LEFT, NorbiFrames.Data.squat_talk_lefts,
+		addAnimationPreloaded(WALK_FRONT, NorbiFrames.Data.fronts(), getWalkAnimSpeed(),true);
+		addAnimationPreloaded(WALK_BACK, NorbiFrames.Data.backs(), getWalkAnimSpeed(), true);
+		addAnimationPreloaded(WALK_LEFT, NorbiFrames.Data.lefts(), getWalkAnimSpeed(), true);
+		addAnimationPreloaded(WALK_RIGHT, NorbiFrames.Data.rights(), getWalkAnimSpeed(), true);
+		addAnimationPreloaded(GRAB_FRONT, NorbiFrames.Data.grab_fronts(), WALK_SPEED);
+		addAnimationPreloaded(GRAB_LEFT, NorbiFrames.Data.grab_lefts(), WALK_SPEED);
+		addAnimationPreloaded(GRAB_RIGHT, NorbiFrames.Data.grab_rights(), WALK_SPEED);
+		addAnimationPreloaded(TALK_FRONT, NorbiFrames.Data.talk_fronts(), TALK_SPEED);
+		addAnimationPreloaded(TALK_BACK, NorbiFrames.Data.talk_backs(), TALK_SPEED);
+		addAnimationPreloaded(TALK_LEFT, NorbiFrames.Data.talk_lefts(), TALK_SPEED);
+		addAnimationPreloaded(TALK_RIGHT, NorbiFrames.Data.talk_rights(), TALK_SPEED);
+		addAnimationPreloaded(SQUAT_TALK_LEFT, NorbiFrames.Data.squat_talk_lefts(),
 				TALK_SPEED);
 		addAnimationPreloaded(SQUAT_FRONT, NorbiFrames.INSTANCE.squat_front());
 		addAnimationPreloaded(SQUAT_GRAB_RIGHT, NorbiFrames.INSTANCE.squat_grab_right());
 			addAnimationPreloaded(KNOB_LEFT, NorbiFrames.INSTANCE.knob_left());
-		addAnimationPreloaded(CUT_CHAIN, NorbiFrames.Data.cut_chain, CUT_CHAIN_SPEED);
+		addAnimationPreloaded(CUT_CHAIN, NorbiFrames.Data.cut_chain(), CUT_CHAIN_SPEED);
 		addAnimationPreloaded(GRAB_DOWN, NorbiFrames.INSTANCE.grab_down());
-		addAnimationPreloaded(SQUAT_GRAB_BACK, NorbiFrames.Data.squat_grab_back,
+		addAnimationPreloaded(SQUAT_GRAB_BACK, NorbiFrames.Data.squat_grab_back(),
 				PULL_SPEED);
 		createWalkSfx();
 		setRole(Role.WALK);
 		setAnimationId(WALK_FRONT);
 	}
 
-	@Override
-    protected void addStageDependentAnimations() {
-	    switch ((NQ1Ids)App.getSettings().getScreenId()) {
+    private final EnumSet<NQ1Ids> preparedStages = EnumSet.noneOf(NQ1Ids.class);
+
+    public void prepareStageAnimations(NQ1Ids stageId) {
+        if (preparedStages.contains(stageId)) {
+            return;
+        }
+        switch (stageId) {
             case Room:
                 addAnimationPreloaded(SIT_ON_BED, NorbiFrames.INSTANCE.sit_on_bed());
-                addAnimationPreloaded(GRAB_FRONT, NorbiFrames.Data.grab_fronts, WALK_SPEED);
-                addAnimationPreloaded(GRAB_LEFT, NorbiFrames.Data.grab_lefts, WALK_SPEED);
-                break;
-            case Corridor:
-                break;
-            case TOILET:
-                addAnimationPreloaded(CUT_CHAIN, NorbiFrames.Data.cut_chain, CUT_CHAIN_SPEED);
-                break;
-            case HouseFront:
                 break;
             case NewsStand:
                 addAnimationPreloaded(GIVE_ALCOHOL, NorbiFrames.INSTANCE.give_alcohol());
                 addAnimationPreloaded(GIVE_NEWSPAPER, NorbiFrames.INSTANCE.give_newspaper());
                 addAnimationPreloaded(GIVE_SANDWICH, NorbiFrames.INSTANCE.give_sandwitch());
-                break;
-            case BusStop:
                 break;
             case BusFront:
                 addAnimationPreloaded(USE_TICKET_ON_BUS,
@@ -161,35 +156,22 @@ public class Norbi extends Hero {
             case VRKFront:
                 addAnimationPreloaded(GIVE_CIGARETTE, NorbiFrames.INSTANCE.give_cigarette());
                 break;
-            case RockKlub:
-                break;
             case RehearsalRoom:
-                addAnimationPreloaded(PULL_KNIFE, NorbiFrames.Data.pull_knife, PULL_SPEED);
-                addAnimationPreloaded(SEARCH_COAT, NorbiFrames.Data.search_coat,
+                addAnimationPreloaded(PULL_KNIFE, NorbiFrames.Data.pull_knife(), PULL_SPEED);
+                addAnimationPreloaded(SEARCH_COAT, NorbiFrames.Data.search_coat(),
                         SEARCH_COAT_SPEED);
                 break;
             case PlayBass:
-                addAnimationPreloaded(PLAY_BASS, NorbiFrames.Data.play_bass, PLAY_BASS_SPEED);
+                addAnimationPreloaded(PLAY_BASS, NorbiFrames.Data.play_bass(), PLAY_BASS_SPEED);
                 addAnimationPreloaded(BOOM, NorbiFrames.INSTANCE.boom());
-                addAnimationPreloaded(BURN, NorbiFrames.Data.burn, BURN_SPEED);
+                addAnimationPreloaded(BURN, NorbiFrames.Data.burn(), BURN_SPEED);
                 addAnimationPreloaded(BURNED, NorbiFrames.INSTANCE.burned());
                 break;
-            case TestRoom:
-            case TestScreen:
-            case Splash1:
-            case Splash2:
-            case Splash3:
-            case MainMenu:
-            case Setup:
-            case PoorNorbi:
-            case Credits:
-            case Actors:
-            case End:
-            case None:
-            case Exit:
+            default:
                 break;
         }
-     }
+        preparedStages.add(stageId);
+    }
 
     @Override
 	public void stop() {

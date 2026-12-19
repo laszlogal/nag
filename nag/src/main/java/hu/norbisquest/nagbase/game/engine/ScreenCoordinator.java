@@ -17,12 +17,20 @@ public final class ScreenCoordinator implements ScreenNavigation {
     private final ScreenHost host;
     private final ScreenStateStore stateStore;
     private final FatalErrorHandler fatalErrorHandler;
+    private final ScreenId initialReferer;
 
     private State state = State.READY;
 
     public ScreenCoordinator(ScreenFactory factory, ScreenHost host,
                              ScreenStateStore stateStore,
                              FatalErrorHandler fatalErrorHandler) {
+        this(factory, host, stateStore, fatalErrorHandler, null);
+    }
+
+    public ScreenCoordinator(ScreenFactory factory, ScreenHost host,
+                             ScreenStateStore stateStore,
+                             FatalErrorHandler fatalErrorHandler,
+                             ScreenId initialReferer) {
         if (factory == null || host == null || stateStore == null
                 || fatalErrorHandler == null) {
             throw new IllegalArgumentException(
@@ -32,6 +40,7 @@ public final class ScreenCoordinator implements ScreenNavigation {
         this.host = host;
         this.stateStore = stateStore;
         this.fatalErrorHandler = fatalErrorHandler;
+        this.initialReferer = initialReferer;
     }
 
     @Override
@@ -124,9 +133,10 @@ public final class ScreenCoordinator implements ScreenNavigation {
             }
 
             GameScreen previous = host.getScreen();
-            ScreenId referer = previous == null ? null : previous.getId();
+            ScreenId referer = previous == null ? initialReferer : previous.getId();
+            boolean firstVisit = !stateStore.isVisited(id);
 
-            host.presentWhenReady(next, effect,
+            host.presentWhenReady(next, effect, referer, firstVisit,
                     new ScreenPresentationCallback() {
                         @Override
                         public void onPresented() {

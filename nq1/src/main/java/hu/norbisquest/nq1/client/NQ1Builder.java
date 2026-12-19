@@ -56,7 +56,7 @@ public class NQ1Builder extends GameBuilder {
 
 	@Override
 	protected List<TextResource> getCssResources() {
-		return CSS.Data.all;
+		return CSS.Data.all();
 	}
 
 	@Override

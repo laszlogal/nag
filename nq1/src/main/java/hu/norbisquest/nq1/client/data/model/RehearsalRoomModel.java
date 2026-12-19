@@ -34,7 +34,7 @@ public class RehearsalRoomModel extends StageModel {
 		maskTop = null;// RehearsalRoom.INSTANCE.mask_top();
 		maskBottom = RehearsalRoom.INSTANCE.mask_bottom();
 		hotSpotMask = RehearsalRoom.INSTANCE.hotspots();
-		heroAudio = RehearsalRoom.Data.norbi;
+		heroAudio = RehearsalRoom.Data.norbi();
 		heroLines = RehearsalRoom.INSTANCE.nLines();
 
 		setGraph(RehearsalRoom.INSTANCE.graph());

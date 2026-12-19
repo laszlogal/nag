@@ -250,7 +250,7 @@ public class GameDisplayTest {
                                           StagedScreen screen,
                                           TransitionEffect effect) {
         RecordingPresentation presentation = new RecordingPresentation();
-        display.presentWhenReady(screen, effect, presentation);
+        display.presentWhenReady(screen, effect, null, true, presentation);
         return presentation;
     }
 
@@ -320,7 +320,7 @@ public class GameDisplayTest {
         }
 
         @Override
-        public void enter() {
+        public void enter(ScreenId referer, boolean firstVisit) {
             if (enterFailure != null) {
                 throw enterFailure;
             }

@@ -278,7 +278,7 @@ public class StagedScreenParentTest {
         }
 
         @Override
-        public void enter() {
+        public void enter(ScreenId referer, boolean firstVisit) {
         }
 
         @Override

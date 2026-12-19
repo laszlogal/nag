@@ -1,0 +1,2431 @@
+{
+  "bundles": [
+    {
+      "name": "Room",
+      "animations": {
+        "norbi": {
+          "frames": [
+            "n{68..108}"
+          ]
+        },
+        "tv_program": {
+          "frames": [
+            "tv_program{1..6}",
+            "tv_program6",
+            "tv_program6",
+            "tv_program{6..11}",
+            "tv_program{7..11}",
+            "tv_program{7..11}"
+          ]
+        }
+      },
+      "hotspots": {
+        "HotSpots": [
+          "WINDOW",
+          "POSTER",
+          "DVD_PLAYER",
+          "TV",
+          "BED",
+          "POWERSTRIP",
+          "WARDROBE",
+          "WARDROBE_INSIDE",
+          "WARDROBE_DOOR",
+          "BOOKS",
+          "BOX",
+          "PICTURE",
+          "DESK",
+          "DRAWER",
+          "DOOR"
+        ]
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "N01"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N01": "nLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "Room"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "Room": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S01_room.png",
+            "S01_room_mask_bottom.png",
+            "S01_room_mask_hotspot.png",
+            "S01_room_mask_top.png"
+          ],
+          "aliases": {
+            "S01_room.png": "background",
+            "S01_room_mask_top.png": "mask_top",
+            "S01_room_mask_bottom.png": "mask_bottom",
+            "S01_room_mask_hotspot.png": "hotspots"
+          }
+        },
+        {
+          "path": "resources/images/items",
+          "include": [
+            "01_fiok1.png",
+            "musor1a.png",
+            "musor1b.png",
+            "musor1c.png",
+            "musor1d.png",
+            "musor1e.png",
+            "musor2.png",
+            "musor3a.png",
+            "musor3b.png",
+            "musor3c.png",
+            "musor3d.png",
+            "musor3e.png",
+            "szekrenyajto.png"
+          ],
+          "aliases": {
+            "szekrenyajto.png": "wardrobe_door",
+            "musor1a.png": "tv_program1",
+            "musor1b.png": "tv_program2",
+            "musor1c.png": "tv_program3",
+            "musor1d.png": "tv_program4",
+            "musor1e.png": "tv_program5",
+            "musor2.png": "tv_program6",
+            "musor3a.png": "tv_program7",
+            "musor3b.png": "tv_program8",
+            "musor3c.png": "tv_program9",
+            "musor3d.png": "tv_program10",
+            "musor3e.png": "tv_program11",
+            "01_fiok1.png": "drawer"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N68.mp3",
+            "N69.mp3",
+            "N70.mp3",
+            "N71.mp3",
+            "N72.mp3",
+            "N73.mp3",
+            "N74.mp3",
+            "N75.mp3",
+            "N76.mp3",
+            "N77.mp3",
+            "N78.mp3",
+            "N79.mp3",
+            "N80.mp3",
+            "N81.mp3",
+            "N82.mp3",
+            "N83.mp3",
+            "N84.mp3",
+            "N85.mp3",
+            "N86.mp3",
+            "N87.mp3",
+            "N88.mp3",
+            "N89.mp3",
+            "N90.mp3",
+            "N91.mp3",
+            "N92.mp3",
+            "N93.mp3",
+            "N94.mp3",
+            "N95.mp3",
+            "N96.mp3",
+            "N97.mp3",
+            "N98.mp3",
+            "N99.mp3",
+            "N100.mp3",
+            "N101.mp3",
+            "N102.mp3",
+            "N103.mp3",
+            "N104.mp3",
+            "N105.mp3",
+            "N106.mp3",
+            "N107.mp3",
+            "N108.mp3"
+          ]
+        },
+        {
+          "path": "resources/sound",
+          "include": [
+            "sound2.mp3",
+            "sound3.mp3",
+            "sound7.mp3",
+            "sound8.mp3",
+            "sound30.mp3"
+          ],
+          "aliases": {
+            "sound2.mp3": "wardrobe_sound",
+            "sound7.mp3": "walk_carpet1",
+            "sound8.mp3": "walk_carpet2",
+            "sound30.mp3": "tv_sound",
+            "sound3.mp3": "drawer_sound"
+          }
+        }
+      ]
+    },
+    {
+      "name": "NorbiFrames",
+      "package": "hu.norbisquest.nq1.client.game.actors",
+      "animations": {
+        "fronts": {
+          "frames": [
+            "front{1..7}"
+          ]
+        },
+        "backs": {
+          "frames": [
+            "back{1..7}"
+          ]
+        },
+        "rights": {
+          "frames": [
+            "right{1..7}"
+          ]
+        },
+        "lefts": {
+          "frames": [
+            "left{1..7}"
+          ]
+        },
+        "talk_fronts": {
+          "frames": [
+            "talk_front1",
+            "front1",
+            "talk_front2",
+            "front1"
+          ]
+        },
+        "talk_backs": {
+          "frames": [
+            "back1",
+            "back1"
+          ]
+        },
+        "talk_lefts": {
+          "frames": [
+            "talk_left1",
+            "left1",
+            "talk_left2",
+            "left1"
+          ]
+        },
+        "squat_talk_lefts": {
+          "frames": [
+            "squat_talk_left",
+            "squat_left"
+          ]
+        },
+        "talk_rights": {
+          "frames": [
+            "talk_right1",
+            "right1",
+            "talk_right2",
+            "right1"
+          ]
+        },
+        "grab_fronts": {
+          "frames": [
+            "grab_front",
+            "front1"
+          ]
+        },
+        "grab_lefts": {
+          "frames": [
+            "grab_left",
+            "left1"
+          ]
+        },
+        "grab_rights": {
+          "frames": [
+            "grab_right",
+            "grab_right"
+          ]
+        },
+        "cut_chain": {
+          "frames": [
+            "cut_chain1",
+            "cut_chain2",
+            "cut_chain1",
+            "cut_chain2",
+            "cut_chain1",
+            "cut_chain2"
+          ]
+        },
+        "pull_knife": {
+          "frames": [
+            "pull_knife{1..3}"
+          ]
+        },
+        "search_coat": {
+          "frames": [
+            "search_coat{1..3}"
+          ]
+        },
+        "squat_grab_back": {
+          "frames": [
+            "squat_grab_back1",
+            "squat_grab_back2"
+          ]
+        },
+        "play_bass": {
+          "frames": [
+            "bass2",
+            "bass8",
+            "bass4",
+            "bass6",
+            "bass2",
+            "bass8",
+            "bass2",
+            "bass6",
+            "bass2",
+            "bass8",
+            "bass4",
+            "bass6",
+            "bass2",
+            "bass6",
+            "bass2",
+            "bass4",
+            "bass6",
+            "bass2",
+            "bass{9..11}",
+            "bass5",
+            "bass3",
+            "bass{9..14}",
+            "bass13",
+            "bass14",
+            "bass13",
+            "bass14",
+            "bass{17..20}",
+            "bass6",
+            "bass2",
+            "bass17",
+            "bass20",
+            "bass19",
+            "bass18",
+            "bass3",
+            "bass5",
+            "bass{21..28}",
+            "bass{21..28}",
+            "bass{21..36}",
+            "bass{29..36}",
+            "bass{29..36}",
+            "bass{33..35}",
+            "bass{34..36}",
+            "bass{33..35}",
+            "bass{34..36}",
+            "bass{33..35}",
+            "bass{34..36}",
+            "bass{33..36}"
+          ]
+        },
+        "burn": {
+          "frames": [
+            "burn{1..8}"
+          ]
+        }
+      },
+      "hotspots": {},
+      "discover": [
+        {
+          "path": "resources/images/norbi",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "1.png": "front1",
+            "2.png": "front2",
+            "3.png": "front3",
+            "4.png": "front4",
+            "5.png": "front5",
+            "6.png": "front6",
+            "7.png": "front7",
+            "8.png": "back1",
+            "9.png": "back2",
+            "10.png": "back3",
+            "11.png": "back4",
+            "12.png": "back5",
+            "13.png": "back6",
+            "14.png": "back7",
+            "15.png": "right1",
+            "16.png": "right2",
+            "17.png": "right3",
+            "18.png": "right4",
+            "19.png": "right5",
+            "20.png": "right6",
+            "21.png": "right7",
+            "22.png": "left1",
+            "23.png": "left2",
+            "24.png": "left3",
+            "25.png": "left4",
+            "26.png": "left5",
+            "27.png": "left6",
+            "28.png": "left7",
+            "ulagyon.png": "sit_on_bed",
+            "nyulelol.png": "grab_front",
+            "balranyulel.png": "grab_left",
+            "nyuljobbra.png": "grab_right",
+            "piatnyujt.png": "give_alcohol",
+            "ujsagotnyujt.png": "give_newspaper",
+            "szendvicsetnyujt.png": "give_sandwitch",
+            "cigitnyujt.png": "give_cigarette",
+            "trolinelol.png": "sit_bus_front",
+            "trolinhatul.png": "sit_bus_back",
+            "lyukaszt.png": "use_ticket_on_bus",
+            "kesthuz1.png": "pull_knife1",
+            "kesthuz2.png": "pull_knife2",
+            "kesthuz3.png": "pull_knife3",
+            "kutat1.png": "search_coat1",
+            "kutat2.png": "search_coat2",
+            "kutat3.png": "search_coat3",
+            "kilincsbal.png": "knob_left",
+            "cutchain01.png": "cut_chain1",
+            "cutchain02.png": "cut_chain2",
+            "nyulle.png": "grab_down",
+            "norbiboom.png": "boom"
+          }
+        },
+        {
+          "path": "resources/images/norbi/talk",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "talkbal1b.png": "talk_left1",
+            "talkbal2b.png": "talk_left2",
+            "talkjobbb.png": "talk_right1",
+            "talkjobb2b.png": "talk_right2",
+            "talkelol1b.png": "talk_front1",
+            "talkelol2b.png": "talk_front2"
+          }
+        },
+        {
+          "path": "resources/images/norbi/gugol",
+          "include": [
+            "gugolbal.png",
+            "gugolbaltalk2.png",
+            "gugolhat02.png",
+            "gugolhat03b.png",
+            "gugolnyuljobb.png",
+            "gugolszemben.png"
+          ],
+          "aliases": {
+            "gugolszemben.png": "squat_front",
+            "gugolbal.png": "squat_left",
+            "gugolbaltalk2.png": "squat_talk_left",
+            "gugolnyuljobb.png": "squat_grab_right",
+            "gugolhat02.png": "squat_grab_back1",
+            "gugolhat03b.png": "squat_grab_back2"
+          }
+        },
+        {
+          "path": "resources/images/norbi/bass",
+          "include": [
+            "bass{1..46}.png"
+          ]
+        },
+        {
+          "path": "resources/images/norbi/burn",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "1.png": "burn1",
+            "2.png": "burn2",
+            "3.png": "burn3",
+            "4.png": "burn4",
+            "5.png": "burn5",
+            "6.png": "burn6",
+            "7.png": "burn7",
+            "8.png": "burn8"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AudioResources",
+      "package": "hu.norbisquest.nq1.client"
+    },
+    {
+      "name": "ItemFrames",
+      "package": "hu.norbisquest.nq1.client",
+      "animations": {
+        "tv_program": {
+          "frames": [
+            "tv_program{1..6}",
+            "tv_program6",
+            "tv_program6",
+            "tv_program{6..11}",
+            "tv_program{7..11}",
+            "tv_program{7..11}"
+          ]
+        },
+        "boom": {
+          "frames": [
+            "boom{1..3}",
+            "boom{5..16}"
+          ]
+        }
+      },
+      "discover": [
+        {
+          "path": "resources/images/items",
+          "include": [
+            "01_fiok1.png",
+            "ajtoelso.png",
+            "ajtohatso.png",
+            "kabat02.png",
+            "kes02.png",
+            "marsal2.png",
+            "marsal2egett.png",
+            "marsal_mask.png",
+            "musor1a.png",
+            "musor1b.png",
+            "musor1c.png",
+            "musor1d.png",
+            "musor1e.png",
+            "musor2.png",
+            "musor3a.png",
+            "musor3b.png",
+            "musor3c.png",
+            "musor3d.png",
+            "musor3e.png",
+            "ollo.png",
+            "sapka2.png",
+            "szekrenyajto.png",
+            "troli1newmegy.png",
+            "troli2newmegy.png",
+            "uveg.png",
+            "wckefe.png",
+            "wclanc.png",
+            "wcpapir.png"
+          ],
+          "aliases": {
+            "musor1a.png": "tv_program1",
+            "musor1b.png": "tv_program2",
+            "musor1c.png": "tv_program3",
+            "musor1d.png": "tv_program4",
+            "musor1e.png": "tv_program5",
+            "musor2.png": "tv_program6",
+            "musor3a.png": "tv_program7",
+            "musor3b.png": "tv_program8",
+            "musor3c.png": "tv_program9",
+            "musor3d.png": "tv_program10",
+            "musor3e.png": "tv_program11",
+            "01_fiok1.png": "s01_drawer",
+            "wckefe.png": "toilet_brush",
+            "wcpapir.png": "toilet_paper",
+            "wclanc.png": "toilet_chain",
+            "szekrenyajto.png": "s01_wardrobe_door",
+            "sapka2.png": "s05_hobo_hat",
+            "ollo.png": "snips",
+            "troli1newmegy.png": "bus_going",
+            "troli2newmegy.png": "bus_coming_back",
+            "ajtoelso.png": "bus_front_door",
+            "ajtohatso.png": "bus_back_door",
+            "kabat02.png": "coat",
+            "kes02.png": "knife",
+            "marsal2.png": "marsal",
+            "marsal2egett.png": "marsal_burned",
+            "uveg.png": "glass"
+          }
+        },
+        {
+          "path": "resources/images/boom",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "1.png": "boom1",
+            "2.png": "boom2",
+            "3.png": "boom3",
+            "4.png": "boom4",
+            "5.png": "boom5",
+            "6.png": "boom6",
+            "7.png": "boom7",
+            "8.png": "boom8",
+            "9.png": "boom9",
+            "10.png": "boom10",
+            "11.png": "boom11",
+            "12.png": "boom12",
+            "13.png": "boom13",
+            "14.png": "boom14",
+            "15.png": "boom15",
+            "16.png": "boom16"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BusBack",
+      "discover": [
+        {
+          "path": "resources/walk",
+          "include": [
+            "BusBack"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "BusBack": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S07_busback.png"
+          ],
+          "aliases": {
+            "S07_busback.png": "background"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BusFront",
+      "animations": {
+        "norbi": {
+          "frames": [
+            "n{20..24}",
+            "n303"
+          ]
+        },
+        "busDriver": {
+          "frames": [
+            "b{1..5}"
+          ]
+        },
+        "bus_driver_talk": {
+          "frames": [
+            "bus_driver",
+            "bus_driver_talk"
+          ]
+        }
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "BusDriver",
+            "N07"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N07": "nLines",
+            "BusDriver": "busDriverLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "BusFront"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "BusFront": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S07_busfront.png",
+            "S07_busfront_mask.png"
+          ],
+          "aliases": {
+            "S07_busfront.png": "background",
+            "S07_busfront_mask.png": "mask_top"
+          }
+        },
+        {
+          "path": "resources/images/sofor",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "sofor.png": "bus_driver",
+            "sofortalk.png": "bus_driver_talk",
+            "mask.png": "bus_driver_mask"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N20.mp3",
+            "N21.mp3",
+            "N22.mp3",
+            "N23.mp3",
+            "N24.mp3",
+            "N303.mp3",
+            "S1.mp3",
+            "S2.mp3",
+            "S3.mp3",
+            "S4.mp3",
+            "S5.mp3"
+          ],
+          "aliases": {
+            "S1.mp3": "b1",
+            "S2.mp3": "b2",
+            "S3.mp3": "b3",
+            "S4.mp3": "b4",
+            "S5.mp3": "b5"
+          }
+        },
+        {
+          "path": "resources/sound",
+          "include": [
+            "sound14.mp3"
+          ],
+          "aliases": {
+            "sound14.mp3": "use_ticket_sfx"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BusStop",
+      "animations": {
+        "norbi": {
+          "frames": [
+            "n{233..245}"
+          ]
+        }
+      },
+      "hotspots": {
+        "HotSpots": [
+          "SEAT",
+          "TRASH",
+          "TIMETABLE",
+          "BALL",
+          "BUS",
+          "FRONT_DOOR",
+          "BACK_DOOR"
+        ]
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "N06"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N06": "nLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "BusStop"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "BusStop": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S06_busstop.png",
+            "S06_busstop_bus_mask.png",
+            "S06_busstop_hotspots.png",
+            "S06_busstop_mask_top.png"
+          ],
+          "aliases": {
+            "S06_busstop.png": "background",
+            "S06_busstop_mask_top.png": "mask_top",
+            "S06_busstop_hotspots.png": "hotspots",
+            "S06_busstop_bus_mask.png": "bus_mask"
+          }
+        },
+        {
+          "path": "resources/images/items",
+          "include": [
+            "ajtoelso.png",
+            "ajtohatso.png",
+            "troli1newmegy.png",
+            "troli2newmegy.png"
+          ],
+          "aliases": {
+            "troli1newmegy.png": "bus_going",
+            "troli2newmegy.png": "bus_coming_back",
+            "ajtoelso.png": "bus_front_door",
+            "ajtohatso.png": "bus_back_door"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N233.mp3",
+            "N234.mp3",
+            "N235.mp3",
+            "N236.mp3",
+            "N237.mp3",
+            "N238.mp3",
+            "N239.mp3",
+            "N240.mp3",
+            "N241.mp3",
+            "N242.mp3",
+            "N243.mp3",
+            "N244.mp3",
+            "N245.mp3"
+          ]
+        },
+        {
+          "path": "resources/sound",
+          "include": [
+            "sound16.mp3",
+            "sound17.mp3"
+          ],
+          "aliases": {
+            "sound17.mp3": "bus_arrive_sfx",
+            "sound16.mp3": "bus_leave_sfx"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CSS",
+      "resources": {
+        "actorStyle": {
+          "path": "hu/norbisquest/nq1/client/data/css/actors.css",
+          "type": "TextResource"
+        },
+        "buttonStyle": {
+          "path": "hu/norbisquest/nq1/client/data/css/buttonpanel.css",
+          "type": "TextResource"
+        },
+        "conversationStyle": {
+          "path": "hu/norbisquest/nq1/client/data/css/conversation.css",
+          "type": "TextResource"
+        },
+        "inventoryStyle": {
+          "path": "hu/norbisquest/nq1/client/data/css/inventory.css",
+          "type": "TextResource"
+        },
+        "mainStyle": {
+          "path": "hu/norbisquest/nq1/client/data/css/main.css",
+          "type": "TextResource"
+        },
+        "burgerMenuStyle": {
+          "path": "hu/norbisquest/nq1/client/data/css/burgermenu.css",
+          "type": "TextResource"
+        },
+        "toolbarStyle": {
+          "path": "hu/norbisquest/nq1/client/data/css/toolbar.css",
+          "type": "TextResource"
+        },
+        "popupStyle": {
+          "path": "hu/norbisquest/nq1/client/data/css/popups.css",
+          "type": "TextResource"
+        }
+      },
+      "animations": {
+        "all": {
+          "frames": [
+            "actorStyle",
+            "buttonStyle",
+            "conversationStyle",
+            "inventoryStyle",
+            "mainStyle",
+            "burgerMenuStyle",
+            "toolbarStyle",
+            "popupStyle"
+          ],
+          "type": "TextResource"
+        }
+      }
+    },
+    {
+      "name": "Common",
+      "discover": [
+        {
+          "path": "resources/images/screens",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "szinkron.png": "actor_voices",
+            "end.png": "the_end",
+            "poor02.png": "poor",
+            "setup02.png": "setup",
+            "hangfelirat.png": "setup_text_and_audio",
+            "hang.png": "setup_audio_only",
+            "felirat.png": "setup_text_only"
+          }
+        },
+        {
+          "path": "resources/cursors",
+          "include": [
+            "look1.png",
+            "pointer.png",
+            "talk.png",
+            "use_1.png",
+            "wait.png"
+          ],
+          "aliases": {
+            "pointer.png": "cursor_normal",
+            "wait.png": "cursor_busy",
+            "look1.png": "cursor_examine",
+            "use_1.png": "cursor_use",
+            "talk.png": "cursor_talk"
+          }
+        },
+        {
+          "path": "resources/music",
+          "include": [
+            "music1.mp3",
+            "music2.mp3",
+            "music3.mp3",
+            "music4.mp3",
+            "music5.mp3"
+          ],
+          "aliases": {
+            "music1.mp3": "splash_music",
+            "music2.mp3": "warren_music",
+            "music3.mp3": "mainmenu_music",
+            "music4.mp3": "rockklub_music",
+            "music5.mp3": "ending_music"
+          }
+        },
+        {
+          "path": "resources/sound",
+          "include": [
+            "sound1.mp3",
+            "sound6.mp3",
+            "sound9.mp3",
+            "sound10.mp3",
+            "sound11.mp3",
+            "sound20.mp3"
+          ],
+          "aliases": {
+            "sound1.mp3": "knob_sfx",
+            "sound9.mp3": "walk_floor1",
+            "sound10.mp3": "walk_floor2",
+            "sound6.mp3": "take_sfx",
+            "sound11.mp3": "suburb_noise",
+            "sound20.mp3": "rockklub_noise"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Corridor",
+      "animations": {
+        "norbi": {
+          "frames": [
+            "n{147..164}"
+          ]
+        }
+      },
+      "hotspots": {
+        "HotSpots": [
+          "WARDROBE",
+          "SHOES",
+          "FRONT_DOOR",
+          "DOOR_PHONE",
+          "KEYS",
+          "SWITCH",
+          "BATHROOM_DOOR",
+          "TOILET_DOOR"
+        ]
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "N02"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N02": "nLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "Corridor"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "Corridor": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S02_corridor.png",
+            "S02_corridor_hotspots.png",
+            "S02_corridor_mask_top.png"
+          ],
+          "aliases": {
+            "S02_corridor.png": "background",
+            "S02_corridor_mask_top.png": "mask_top",
+            "S02_corridor_hotspots.png": "hotspots"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N147.mp3",
+            "N148.mp3",
+            "N149.mp3",
+            "N150.mp3",
+            "N151.mp3",
+            "N152.mp3",
+            "N153.mp3",
+            "N154.mp3",
+            "N155.mp3",
+            "N156.mp3",
+            "N157.mp3",
+            "N158.mp3",
+            "N159.mp3",
+            "N160.mp3",
+            "N161.mp3",
+            "N162.mp3",
+            "N163.mp3",
+            "N164.mp3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HouseFront",
+      "animations": {
+        "norbi": {
+          "frames": [
+            "n{192..201}"
+          ]
+        }
+      },
+      "hotspots": {
+        "HotSpots": [
+          "HOUSE_DOOR",
+          "DOOR_PHONE",
+          "NONSTOP",
+          "POSTER"
+        ]
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "N04"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N04": "nLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "HouseFront"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "HouseFront": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S04_housefront.png",
+            "S04_housefront_hotspots.png",
+            "S04_housefront_mask_top.png"
+          ],
+          "aliases": {
+            "S04_housefront.png": "background",
+            "S04_housefront_mask_top.png": "mask_top",
+            "S04_housefront_hotspots.png": "hotspots"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N192.mp3",
+            "N193.mp3",
+            "N194.mp3",
+            "N195.mp3",
+            "N196.mp3",
+            "N197.mp3",
+            "N198.mp3",
+            "N199.mp3",
+            "N200.mp3",
+            "N201.mp3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "animations": {
+        "norbi": {
+          "frames": [
+            "n{288..297}",
+            "n{389..401}",
+            "n403"
+          ]
+        }
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "INV"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "INV": "nLines"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N288.mp3",
+            "N289.mp3",
+            "N290.mp3",
+            "N291.mp3",
+            "N292.mp3",
+            "N293.mp3",
+            "N294.mp3",
+            "N295.mp3",
+            "N296.mp3",
+            "N297.mp3",
+            "N389.mp3",
+            "N390.mp3",
+            "N391.mp3",
+            "N392.mp3",
+            "N393.mp3",
+            "N394.mp3",
+            "N395.mp3",
+            "N396.mp3",
+            "N397.mp3",
+            "N398.mp3",
+            "N399.mp3",
+            "N400.mp3",
+            "N401.mp3",
+            "N403.mp3"
+          ]
+        },
+        {
+          "path": "resources/images/items/inventory",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "malacpersely.png": "sleeve",
+            "kulcs.png": "sleeve_key",
+            "wckefe.png": "toilet_brush",
+            "wcpapir.png": "toilet_paper",
+            "wclanc.png": "toilet_chain",
+            "jegy.png": "ticket",
+            "kezelt_jegy.png": "used_ticket",
+            "cigi.png": "cigarette",
+            "lemezvago.png": "snips",
+            "penz.png": "money",
+            "pia.png": "alcohol",
+            "ujsag.png": "newspaper",
+            "szendvics.png": "sandwitch",
+            "biztositek.png": "fuse"
+          }
+        }
+      ]
+    },
+    {
+      "name": "MatDesign",
+      "methods": {
+        "examine_icon": "ImageResource",
+        "use_icon": "ImageResource",
+        "toolbar_inventory": "ImageResource",
+        "toolbar_music_on": "ImageResource",
+        "toolbar_music_off": "ImageResource",
+        "toolbar_fullscreen": "ImageResource",
+        "toolbar_fullscreen_exit": "ImageResource",
+        "dlg_button_ok": "ImageResource",
+        "dlg_button_cancel": "ImageResource",
+        "burger_black": "ImageResource",
+        "burger_white": "ImageResource",
+        "burger_load": "ImageResource",
+        "burger_save": "ImageResource",
+        "burger_exit": "ImageResource"
+      }
+    },
+    {
+      "name": "MatDesign24",
+      "extends": "MatDesign",
+      "discover": [
+        {
+          "path": "resources/images/icons/material/24px",
+          "include": [
+            "bag.png",
+            "cancel.png",
+            "exit.png",
+            "fullscreen.png",
+            "fullscreen_exit.png",
+            "look.png",
+            "ok.png",
+            "sound_off.png",
+            "sound_on.png"
+          ],
+          "aliases": {
+            "look.png": "examine_icon",
+            "bag.png": "toolbar_inventory",
+            "sound_on.png": "toolbar_music_on",
+            "sound_off.png": "toolbar_music_off",
+            "fullscreen.png": "toolbar_fullscreen",
+            "fullscreen_exit.png": "toolbar_fullscreen_exit",
+            "ok.png": "dlg_button_ok",
+            "cancel.png": "dlg_button_cancel",
+            "exit.png": "burger_exit"
+          }
+        }
+      ],
+      "resources": {
+        "use_icon": {
+          "path": "hu/norbisquest/nq1/resources/images/icons/material/24px/use.png",
+          "type": "ImageResource"
+        },
+        "burger_black": {
+          "path": "hu/norbisquest/nq1/resources/images/icons/material/24px/menu_black.png",
+          "type": "ImageResource"
+        },
+        "burger_white": {
+          "path": "hu/norbisquest/nq1/resources/images/icons/material/24px/menu_white.png",
+          "type": "ImageResource"
+        },
+        "burger_load": {
+          "path": "hu/norbisquest/nq1/resources/images/icons/material/24px/open.png",
+          "type": "ImageResource"
+        },
+        "burger_save": {
+          "path": "hu/norbisquest/nq1/resources/images/icons/material/24px/save.png",
+          "type": "ImageResource"
+        }
+      }
+    },
+    {
+      "name": "MatDesign48",
+      "extends": "MatDesign",
+      "discover": [
+        {
+          "path": "resources/images/icons/material/48px",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "look.png": "examine_icon",
+            "use.png": "use_icon",
+            "bag.png": "toolbar_inventory",
+            "sound_on.png": "toolbar_music_on",
+            "sound_off.png": "toolbar_music_off",
+            "fullscreen.png": "toolbar_fullscreen",
+            "fullscreen_exit.png": "toolbar_fullscreen_exit",
+            "ok.png": "dlg_button_ok",
+            "cancel.png": "dlg_button_cancel",
+            "menu_black.png": "burger_black",
+            "menu_white.png": "burger_white",
+            "open.png": "burger_load",
+            "save.png": "burger_save",
+            "exit.png": "burger_exit"
+          }
+        }
+      ]
+    },
+    {
+      "name": "NewsStand",
+      "animations": {
+        "norbi": {
+          "frames": [
+            "n{1..19}",
+            "n{45..67}",
+            "n{202..211}",
+            "n{213..232}",
+            "n298",
+            "n{300..302}",
+            "n{304..307}",
+            "n309",
+            "n310",
+            "n316",
+            "n{320..322}",
+            "n325",
+            "n{332..334}",
+            "n{341..351}",
+            "n402",
+            "n405",
+            "n406",
+            "n{414..419}",
+            "n{434..438}",
+            "n446"
+          ]
+        },
+        "newsAgent": {
+          "frames": [
+            "u{1..33}"
+          ]
+        },
+        "hobo": {
+          "frames": [
+            "cs{1..49}"
+          ]
+        },
+        "newsagent_talk": {
+          "frames": [
+            "newsagent_talk1",
+            "newsagent_talk2"
+          ]
+        },
+        "hobo_talk": {
+          "frames": [
+            "hobo_talk1",
+            "hobo_talk2"
+          ]
+        },
+        "hobo_talk_alcohol": {
+          "frames": [
+            "hobo_with_alcohol",
+            "hobo_with_alcohol_talk"
+          ]
+        },
+        "hobo_talk_newspaper": {
+          "frames": [
+            "hobo_read_talk{1..3}"
+          ]
+        },
+        "hobo_grab": {
+          "frames": [
+            "hobo_grab",
+            "hobo_grab"
+          ]
+        },
+        "hobo_drink": {
+          "frames": [
+            "hobo_drink1",
+            "hobo_drink2"
+          ]
+        }
+      },
+      "hotspots": {
+        "HotSpots": [
+          "TRASH",
+          "NEWSPAPERS1",
+          "NEWSPAPERS2",
+          "DAILIES",
+          "HOBO_HAT",
+          "HOBO"
+        ]
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "Hobo",
+            "N05",
+            "NewsAgent"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N05": "nLines",
+            "NewsAgent": "newsAgentLines",
+            "Hobo": "hoboLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "NewsStand"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "NewsStand": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S05_newsstand.png",
+            "S05_newsstand_hotspots.png"
+          ],
+          "aliases": {
+            "S05_newsstand.png": "background",
+            "S05_newsstand_hotspots.png": "hotspots"
+          }
+        },
+        {
+          "path": "resources/images/ujsagos",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "sit.png": "newsagent_sit",
+            "talk1.png": "newsagent_talk1",
+            "talk2.png": "newsagent_talk2"
+          }
+        },
+        {
+          "path": "resources/images/csoves",
+          "include": [
+            "csoves02b.png",
+            "csoves02btalk.png",
+            "csoves02btalk2.png",
+            "csovesiszik1.png",
+            "csovesiszik2.png",
+            "csovesnyul.png",
+            "csovesnyulujsag.png",
+            "csovesolvas02.png",
+            "csovesolvas02balra.png",
+            "csovesolvas02jobbra.png",
+            "csovesolvas02talk{0..2}.png",
+            "csovespiakezben.png",
+            "csovespiakezbentalk1.png",
+            "csovesujsagotnyujt.png"
+          ],
+          "aliases": {
+            "csoves02b.png": "hobo_normal",
+            "csoves02btalk.png": "hobo_talk1",
+            "csoves02btalk2.png": "hobo_talk2",
+            "csovesiszik1.png": "hobo_drink1",
+            "csovesiszik2.png": "hobo_drink2",
+            "csovesnyul.png": "hobo_grab",
+            "csovesnyulujsag.png": "hobo_grab_newspaper",
+            "csovesolvas02.png": "hobo_read",
+            "csovesolvas02balra.png": "hobo_read_left",
+            "csovesolvas02jobbra.png": "hobo_read_right",
+            "csovesolvas02talk0.png": "hobo_read_talk1",
+            "csovesolvas02talk1.png": "hobo_read_talk2",
+            "csovesolvas02talk2.png": "hobo_read_talk3",
+            "csovespiakezben.png": "hobo_with_alcohol",
+            "csovespiakezbentalk1.png": "hobo_with_alcohol_talk",
+            "csovesujsagotnyujt.png": "hobo_give_newspaper_back"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N1.mp3",
+            "N2.mp3",
+            "N3.mp3",
+            "N4.mp3",
+            "N5.mp3",
+            "N6.mp3",
+            "N7.mp3",
+            "N8.mp3",
+            "N9.mp3",
+            "N10.mp3",
+            "N11.mp3",
+            "N12.mp3",
+            "N13.mp3",
+            "N14.mp3",
+            "N15.mp3",
+            "N16.mp3",
+            "N17.mp3",
+            "N18.mp3",
+            "N19.mp3",
+            "N45.mp3",
+            "N46.mp3",
+            "N47.mp3",
+            "N48.mp3",
+            "N49.mp3",
+            "N50.mp3",
+            "N51.mp3",
+            "N52.mp3",
+            "N53.mp3",
+            "N54.mp3",
+            "N55.mp3",
+            "N56.mp3",
+            "N57.mp3",
+            "N58.mp3",
+            "N59.mp3",
+            "N60.mp3",
+            "N61.mp3",
+            "N62.mp3",
+            "N63.mp3",
+            "N64.mp3",
+            "N65.mp3",
+            "N66.mp3",
+            "N67.mp3",
+            "N202.mp3",
+            "N203.mp3",
+            "N204.mp3",
+            "N205.mp3",
+            "N206.mp3",
+            "N207.mp3",
+            "N208.mp3",
+            "N209.mp3",
+            "N210.mp3",
+            "N211.mp3",
+            "N213.mp3",
+            "N214.mp3",
+            "N215.mp3",
+            "N216.mp3",
+            "N217.mp3",
+            "N218.mp3",
+            "N219.mp3",
+            "N220.mp3",
+            "N221.mp3",
+            "N222.mp3",
+            "N223.mp3",
+            "N224.mp3",
+            "N225.mp3",
+            "N226.mp3",
+            "N227.mp3",
+            "N228.mp3",
+            "N229.mp3",
+            "N230.mp3",
+            "N231.mp3",
+            "N232.mp3",
+            "N298.mp3",
+            "N300.mp3",
+            "N301.mp3",
+            "N302.mp3",
+            "N304.mp3",
+            "N305.mp3",
+            "N306.mp3",
+            "N307.mp3",
+            "N309.mp3",
+            "N310.mp3",
+            "N316.mp3",
+            "N320.mp3",
+            "N321.mp3",
+            "N322.mp3",
+            "N325.mp3",
+            "N332.mp3",
+            "N333.mp3",
+            "N334.mp3",
+            "N341.mp3",
+            "N342.mp3",
+            "N343.mp3",
+            "N344.mp3",
+            "N345.mp3",
+            "N346.mp3",
+            "N347.mp3",
+            "N348.mp3",
+            "N349.mp3",
+            "N350.mp3",
+            "N351.mp3",
+            "N402.mp3",
+            "N405.mp3",
+            "N406.mp3",
+            "N414.mp3",
+            "N415.mp3",
+            "N416.mp3",
+            "N417.mp3",
+            "N418.mp3",
+            "N419.mp3",
+            "N434.mp3",
+            "N435.mp3",
+            "N436.mp3",
+            "N437.mp3",
+            "N438.mp3",
+            "N446.mp3",
+            "cs1.mp3",
+            "cs2.mp3",
+            "cs3.mp3",
+            "cs4.mp3",
+            "cs5.mp3",
+            "cs6.mp3",
+            "cs7.mp3",
+            "cs8.mp3",
+            "cs9.mp3",
+            "cs10.mp3",
+            "cs11.mp3",
+            "cs12.mp3",
+            "cs13.mp3",
+            "cs14.mp3",
+            "cs15.mp3",
+            "cs16.mp3",
+            "cs17.mp3",
+            "cs18.mp3",
+            "cs19.mp3",
+            "cs20.mp3",
+            "cs21.mp3",
+            "cs22.mp3",
+            "cs23.mp3",
+            "cs24.mp3",
+            "cs25.mp3",
+            "cs26.mp3",
+            "cs27.mp3",
+            "cs28.mp3",
+            "cs29.mp3",
+            "cs30.mp3",
+            "cs31.mp3",
+            "cs32.mp3",
+            "cs33.mp3",
+            "cs34.mp3",
+            "cs35.mp3",
+            "cs36.mp3",
+            "cs37.mp3",
+            "cs38.mp3",
+            "cs39.mp3",
+            "cs40.mp3",
+            "cs41.mp3",
+            "cs42.mp3",
+            "cs43.mp3",
+            "cs44.mp3",
+            "cs45.mp3",
+            "cs46.mp3",
+            "cs47.mp3",
+            "cs48.mp3",
+            "cs49.mp3",
+            "u1.mp3",
+            "u2.mp3",
+            "u3.mp3",
+            "u4.mp3",
+            "u5.mp3",
+            "u6.mp3",
+            "u7.mp3",
+            "u8.mp3",
+            "u9.mp3",
+            "u10.mp3",
+            "u11.mp3",
+            "u12.mp3",
+            "u13.mp3",
+            "u14.mp3",
+            "u15.mp3",
+            "u16.mp3",
+            "u17.mp3",
+            "u18.mp3",
+            "u19.mp3",
+            "u20.mp3",
+            "u21.mp3",
+            "u22.mp3",
+            "u23.mp3",
+            "u24.mp3",
+            "u25.mp3",
+            "u26.mp3",
+            "u27.mp3",
+            "u28.mp3",
+            "u29.mp3",
+            "u30.mp3",
+            "u31.mp3",
+            "u32.mp3",
+            "u33.mp3"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PlayBass",
+      "animations": {
+        "boom": {
+          "frames": [
+            "boom{1..3}",
+            "boom{5..16}"
+          ]
+        }
+      },
+      "discover": [
+        {
+          "path": "resources/images/boom",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "1.png": "boom1",
+            "2.png": "boom2",
+            "3.png": "boom3",
+            "4.png": "boom4",
+            "5.png": "boom5",
+            "6.png": "boom6",
+            "7.png": "boom7",
+            "8.png": "boom8",
+            "9.png": "boom9",
+            "10.png": "boom10",
+            "11.png": "boom11",
+            "12.png": "boom12",
+            "13.png": "boom13",
+            "14.png": "boom14",
+            "15.png": "boom15",
+            "16.png": "boom16"
+          }
+        },
+        {
+          "path": "resources/images/items",
+          "include": [
+            "marsal2egett.png"
+          ],
+          "aliases": {
+            "marsal2egett.png": "marsal_burned"
+          }
+        },
+        {
+          "path": "resources/sound",
+          "include": [
+            "sound19.mp3",
+            "sound22.mp3",
+            "sound23.mp3",
+            "sound24.mp3",
+            "sound25.mp3",
+            "sound26.mp3",
+            "sound29.mp3",
+            "sound32.mp3"
+          ],
+          "aliases": {
+            "sound19.mp3": "play_bass",
+            "sound22.mp3": "wire1",
+            "sound23.mp3": "wire2",
+            "sound24.mp3": "wire3",
+            "sound32.mp3": "shout",
+            "sound26.mp3": "wire4",
+            "sound25.mp3": "boom",
+            "sound29.mp3": "ash_sfx"
+          }
+        }
+      ]
+    },
+    {
+      "name": "RehearsalRoom",
+      "animations": {
+        "norbi": {
+          "frames": [
+            "n{109..146}"
+          ]
+        }
+      },
+      "hotspots": {
+        "HotSpots": [
+          "SOCKET",
+          "SWITCH",
+          "TRASH",
+          "RUBBISH",
+          "GLASS",
+          "KNIFE",
+          "COAT",
+          "MARSAL",
+          "MARSAL_BURNED"
+        ]
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "N10"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N10": "nLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "RehearsalRoom"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "RehearsalRoom": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S10_fitting_room.png",
+            "S10_fitting_room_hotspots.png",
+            "S10_fitting_room_mask_marshall.png",
+            "S10_fitting_room_mask_top.png"
+          ],
+          "aliases": {
+            "S10_fitting_room.png": "background",
+            "S10_fitting_room_mask_top.png": "mask_bottom",
+            "S10_fitting_room_mask_marshall.png": "mask_marshall",
+            "S10_fitting_room_hotspots.png": "hotspots"
+          }
+        },
+        {
+          "path": "resources/images/items",
+          "include": [
+            "marsal2.png"
+          ],
+          "aliases": {
+            "marsal2.png": "marsal"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N109.mp3",
+            "N110.mp3",
+            "N111.mp3",
+            "N112.mp3",
+            "N113.mp3",
+            "N114.mp3",
+            "N115.mp3",
+            "N116.mp3",
+            "N117.mp3",
+            "N118.mp3",
+            "N119.mp3",
+            "N120.mp3",
+            "N121.mp3",
+            "N122.mp3",
+            "N123.mp3",
+            "N124.mp3",
+            "N125.mp3",
+            "N126.mp3",
+            "N127.mp3",
+            "N128.mp3",
+            "N129.mp3",
+            "N130.mp3",
+            "N131.mp3",
+            "N132.mp3",
+            "N133.mp3",
+            "N134.mp3",
+            "N135.mp3",
+            "N136.mp3",
+            "N137.mp3",
+            "N138.mp3",
+            "N139.mp3",
+            "N140.mp3",
+            "N141.mp3",
+            "N142.mp3",
+            "N143.mp3",
+            "N144.mp3",
+            "N145.mp3",
+            "N146.mp3"
+          ]
+        }
+      ],
+      "resources": {
+        "mask_top": {
+          "path": "hu/norbisquest/nq1/resources/images/stages/S10_fitting_room_mask_top.png",
+          "type": "ImageResource"
+        }
+      }
+    },
+    {
+      "name": "RockKlub",
+      "animations": {
+        "szurdi_talk": {
+          "frames": [
+            "szurdi_sit",
+            "szurdi_talk1",
+            "szurdi_sit",
+            "szurdi_talk2"
+          ]
+        },
+        "szurdi_newspaper_talk": {
+          "frames": [
+            "szurdi_newspaper",
+            "szurdi_newspaper_talk1",
+            "szurdi_newspaper",
+            "szurdi_newspaper_talk2"
+          ]
+        },
+        "norbi": {
+          "frames": [
+            "n{264..273}",
+            "n286",
+            "n{323..331}",
+            "n{352..367}",
+            "n{370..388}",
+            "n420",
+            "n421",
+            "n{430..433}",
+            "n{439..442}"
+          ]
+        },
+        "szurdi": {
+          "frames": [
+            "sz{1..58}"
+          ]
+        }
+      },
+      "hotspots": {
+        "HotSpots": [
+          "CLUBCHAIR",
+          "PIPE",
+          "SNIPS"
+        ]
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "N09",
+            "Szurdi"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N09": "nLines",
+            "Szurdi": "szurdiLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "RockKlub"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "RockKlub": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S09_rockklub.png",
+            "S09_rockklub_hotspots.png",
+            "S09_rockklub_mask_top.png"
+          ],
+          "aliases": {
+            "S09_rockklub.png": "background",
+            "S09_rockklub_mask_top.png": "mask_top",
+            "S09_rockklub_hotspots.png": "hotspots"
+          }
+        },
+        {
+          "path": "resources/images/szurdi",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "zsolt05.png": "szurdi_sit",
+            "zsolt05talk1.png": "szurdi_talk1",
+            "zsolt05talk2.png": "szurdi_talk2",
+            "nyul.png": "szurdi_grab",
+            "olvas.png": "szurdi_read",
+            "nyulujsaglent.png": "szurdi_newspaper_grab",
+            "ujsaglent.png": "szurdi_newspaper",
+            "ujsagtalk1.png": "szurdi_newspaper_talk1",
+            "ujsagtalk2.png": "szurdi_newspaper_talk2"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N264.mp3",
+            "N265.mp3",
+            "N266.mp3",
+            "N267.mp3",
+            "N268.mp3",
+            "N269.mp3",
+            "N270.mp3",
+            "N271.mp3",
+            "N272.mp3",
+            "N273.mp3",
+            "N286.mp3",
+            "N323.mp3",
+            "N324.mp3",
+            "N325.mp3",
+            "N326.mp3",
+            "N327.mp3",
+            "N328.mp3",
+            "N329.mp3",
+            "N330.mp3",
+            "N331.mp3",
+            "N352.mp3",
+            "N353.mp3",
+            "N354.mp3",
+            "N355.mp3",
+            "N356.mp3",
+            "N357.mp3",
+            "N358.mp3",
+            "N359.mp3",
+            "N360.mp3",
+            "N361.mp3",
+            "N362.mp3",
+            "N363.mp3",
+            "N364.mp3",
+            "N365.mp3",
+            "N366.mp3",
+            "N367.mp3",
+            "N370.mp3",
+            "N371.mp3",
+            "N372.mp3",
+            "N373.mp3",
+            "N374.mp3",
+            "N375.mp3",
+            "N376.mp3",
+            "N377.mp3",
+            "N378.mp3",
+            "N379.mp3",
+            "N380.mp3",
+            "N381.mp3",
+            "N382.mp3",
+            "N383.mp3",
+            "N384.mp3",
+            "N385.mp3",
+            "N386.mp3",
+            "N387.mp3",
+            "N388.mp3",
+            "N420.mp3",
+            "N421.mp3",
+            "N430.mp3",
+            "N431.mp3",
+            "N432.mp3",
+            "N433.mp3",
+            "N439.mp3",
+            "N440.mp3",
+            "N441.mp3",
+            "N442.mp3",
+            "SZ1.mp3",
+            "SZ2.mp3",
+            "SZ3.mp3",
+            "SZ4.mp3",
+            "SZ5.mp3",
+            "SZ6.mp3",
+            "SZ7.mp3",
+            "SZ8.mp3",
+            "SZ9.mp3",
+            "SZ10.mp3",
+            "SZ11.mp3",
+            "SZ12.mp3",
+            "SZ13.mp3",
+            "SZ14.mp3",
+            "SZ15.mp3",
+            "SZ16.mp3",
+            "SZ17.mp3",
+            "SZ18.mp3",
+            "SZ19.mp3",
+            "SZ20.mp3",
+            "SZ21.mp3",
+            "SZ22.mp3",
+            "SZ23.mp3",
+            "SZ24.mp3",
+            "SZ25.mp3",
+            "SZ26.mp3",
+            "SZ27.mp3",
+            "SZ28.mp3",
+            "SZ29.mp3",
+            "SZ30.mp3",
+            "SZ31.mp3",
+            "SZ32.mp3",
+            "SZ33.mp3",
+            "SZ34.mp3",
+            "SZ35.mp3",
+            "SZ36.mp3",
+            "SZ37.mp3",
+            "SZ38.mp3",
+            "SZ39.mp3",
+            "SZ40.mp3",
+            "SZ41.mp3",
+            "SZ42.mp3",
+            "SZ43.mp3",
+            "SZ44.mp3",
+            "SZ45.mp3",
+            "SZ46.mp3",
+            "SZ47.mp3",
+            "SZ48.mp3",
+            "SZ49.mp3",
+            "SZ50.mp3",
+            "SZ51.mp3",
+            "SZ52.mp3",
+            "SZ53.mp3",
+            "SZ54.mp3",
+            "SZ55.mp3",
+            "SZ56.mp3",
+            "SZ57.mp3",
+            "SZ58.mp3"
+          ],
+          "aliases": {
+            "SZ1.mp3": "sz1",
+            "SZ2.mp3": "sz2",
+            "SZ3.mp3": "sz3",
+            "SZ4.mp3": "sz4",
+            "SZ5.mp3": "sz5",
+            "SZ6.mp3": "sz6",
+            "SZ7.mp3": "sz7",
+            "SZ8.mp3": "sz8",
+            "SZ9.mp3": "sz9",
+            "SZ10.mp3": "sz10",
+            "SZ11.mp3": "sz11",
+            "SZ12.mp3": "sz12",
+            "SZ13.mp3": "sz13",
+            "SZ14.mp3": "sz14",
+            "SZ15.mp3": "sz15",
+            "SZ16.mp3": "sz16",
+            "SZ17.mp3": "sz17",
+            "SZ18.mp3": "sz18",
+            "SZ19.mp3": "sz19",
+            "SZ20.mp3": "sz20",
+            "SZ21.mp3": "sz21",
+            "SZ22.mp3": "sz22",
+            "SZ23.mp3": "sz23",
+            "SZ24.mp3": "sz24",
+            "SZ25.mp3": "sz25",
+            "SZ26.mp3": "sz26",
+            "SZ27.mp3": "sz27",
+            "SZ28.mp3": "sz28",
+            "SZ29.mp3": "sz29",
+            "SZ30.mp3": "sz30",
+            "SZ31.mp3": "sz31",
+            "SZ32.mp3": "sz32",
+            "SZ33.mp3": "sz33",
+            "SZ34.mp3": "sz34",
+            "SZ35.mp3": "sz35",
+            "SZ36.mp3": "sz36",
+            "SZ37.mp3": "sz37",
+            "SZ38.mp3": "sz38",
+            "SZ39.mp3": "sz39",
+            "SZ40.mp3": "sz40",
+            "SZ41.mp3": "sz41",
+            "SZ42.mp3": "sz42",
+            "SZ43.mp3": "sz43",
+            "SZ44.mp3": "sz44",
+            "SZ45.mp3": "sz45",
+            "SZ46.mp3": "sz46",
+            "SZ47.mp3": "sz47",
+            "SZ48.mp3": "sz48",
+            "SZ49.mp3": "sz49",
+            "SZ50.mp3": "sz50",
+            "SZ51.mp3": "sz51",
+            "SZ52.mp3": "sz52",
+            "SZ53.mp3": "sz53",
+            "SZ54.mp3": "sz54",
+            "SZ55.mp3": "sz55",
+            "SZ56.mp3": "sz56",
+            "SZ57.mp3": "sz57",
+            "SZ58.mp3": "sz58"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TestRoom",
+      "discover": [
+        {
+          "path": "resources/walk",
+          "include": [
+            "TestRoom"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "TestRoom": "graph"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toilet",
+      "animations": {
+        "norbi": {
+          "frames": [
+            "n{165..191}"
+          ]
+        }
+      },
+      "hotspots": {
+        "HotSpots": [
+          "DOOR",
+          "LAMP",
+          "SWITCH",
+          "PAPER",
+          "PAPER_HOLDER",
+          "BRUSH",
+          "CHAIN",
+          "TOILET",
+          "TANK"
+        ]
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "N03"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N03": "nLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "Toilet"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "Toilet": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S03_wc.png",
+            "S03_wc_hotspots.png",
+            "S03_wc_mask.png"
+          ],
+          "aliases": {
+            "S03_wc.png": "background",
+            "S03_wc_mask.png": "mask_top",
+            "S03_wc_hotspots.png": "hotspots"
+          }
+        },
+        {
+          "path": "resources/images/items",
+          "include": [
+            "wckefe.png",
+            "wclanc.png",
+            "wcpapir.png"
+          ],
+          "aliases": {
+            "wckefe.png": "toilet_brush",
+            "wcpapir.png": "toilet_paper",
+            "wclanc.png": "toilet_chain"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N165.mp3",
+            "N166.mp3",
+            "N167.mp3",
+            "N168.mp3",
+            "N169.mp3",
+            "N170.mp3",
+            "N171.mp3",
+            "N172.mp3",
+            "N173.mp3",
+            "N174.mp3",
+            "N175.mp3",
+            "N176.mp3",
+            "N177.mp3",
+            "N178.mp3",
+            "N179.mp3",
+            "N180.mp3",
+            "N181.mp3",
+            "N182.mp3",
+            "N183.mp3",
+            "N184.mp3",
+            "N185.mp3",
+            "N186.mp3",
+            "N187.mp3",
+            "N188.mp3",
+            "N189.mp3",
+            "N190.mp3",
+            "N191.mp3"
+          ]
+        },
+        {
+          "path": "resources/sound",
+          "include": [
+            "sound27.mp3"
+          ],
+          "aliases": {
+            "sound27.mp3": "cutting_chain"
+          }
+        }
+      ]
+    },
+    {
+      "name": "VRKFront",
+      "animations": {
+        "punk_talk": {
+          "frames": [
+            "punk",
+            "punk_talk1",
+            "punk_talk2",
+            "punk"
+          ]
+        },
+        "norbi": {
+          "frames": [
+            "n{25..44}",
+            "n{247..261}",
+            "n{311..315}",
+            "n{335..340}",
+            "n{422..429}",
+            "n{443..447}",
+            null
+          ]
+        },
+        "punk": {
+          "frames": [
+            "p{1..40}"
+          ]
+        }
+      },
+      "hotspots": {
+        "HotSpots": [
+          "SIGN",
+          "AVERTISMENTS",
+          "ELETRIC_BOX",
+          "CANNAL",
+          "PUNK",
+          "DOOR"
+        ]
+      },
+      "discover": [
+        {
+          "path": "resources/text/hu",
+          "include": [
+            "N08",
+            "Punk"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "N08": "nLines",
+            "Punk": "punkLines"
+          }
+        },
+        {
+          "path": "resources/walk",
+          "include": [
+            "VRKFront"
+          ],
+          "type": "TextResource",
+          "aliases": {
+            "VRKFront": "graph"
+          }
+        },
+        {
+          "path": "resources/images/stages",
+          "include": [
+            "S08_rockklub_front.png",
+            "S08_rockklub_front_hotspots.png",
+            "S08_vrkfront_mask_bottom.png",
+            "S08_vrkfront_mask_top.png"
+          ],
+          "aliases": {
+            "S08_rockklub_front.png": "background",
+            "S08_vrkfront_mask_bottom.png": "mask_top",
+            "S08_vrkfront_mask_top.png": "mask_bottom",
+            "S08_rockklub_front_hotspots.png": "hotspots"
+          }
+        },
+        {
+          "path": "resources/images/items",
+          "include": [
+            "vrkkapu.png"
+          ],
+          "aliases": {
+            "vrkkapu.png": "door"
+          }
+        },
+        {
+          "path": "resources/images/punk",
+          "include": [
+            "*"
+          ],
+          "aliases": {
+            "punk04d.png": "punk",
+            "punk04dnyul.png": "punk_grab",
+            "punk04dtalk1.png": "punk_talk1",
+            "punk04dtalk2.png": "punk_talk2"
+          }
+        },
+        {
+          "path": "resources/speech",
+          "include": [
+            "N25.mp3",
+            "N26.mp3",
+            "N27.mp3",
+            "N28.mp3",
+            "N29.mp3",
+            "N30.mp3",
+            "N31.mp3",
+            "N32.mp3",
+            "N33.mp3",
+            "N34.mp3",
+            "N35.mp3",
+            "N36.mp3",
+            "N37.mp3",
+            "N38.mp3",
+            "N39.mp3",
+            "N40.mp3",
+            "N41.mp3",
+            "N42.mp3",
+            "N43.mp3",
+            "N44.mp3",
+            "N247.mp3",
+            "N248.mp3",
+            "N249.mp3",
+            "N250.mp3",
+            "N251.mp3",
+            "N252.mp3",
+            "N253.mp3",
+            "N254.mp3",
+            "N255.mp3",
+            "N256.mp3",
+            "N257.mp3",
+            "N258.mp3",
+            "N259.mp3",
+            "N260.mp3",
+            "N261.mp3",
+            "N311.mp3",
+            "N312.mp3",
+            "N313.mp3",
+            "N314.mp3",
+            "N315.mp3",
+            "N335.mp3",
+            "N336.mp3",
+            "N337.mp3",
+            "N338.mp3",
+            "N339.mp3",
+            "N340.mp3",
+            "N422.mp3",
+            "N423.mp3",
+            "N424.mp3",
+            "N425.mp3",
+            "N426.mp3",
+            "N427.mp3",
+            "N428.mp3",
+            "N429.mp3",
+            "N443.mp3",
+            "N444.mp3",
+            "N445.mp3",
+            "N446.mp3",
+            "N447.mp3",
+            "p1.mp3",
+            "p2.mp3",
+            "p3.mp3",
+            "p4.mp3",
+            "p5.mp3",
+            "p6.mp3",
+            "p7.mp3",
+            "p8.mp3",
+            "p9.mp3",
+            "p10.mp3",
+            "p11.mp3",
+            "p12.mp3",
+            "p13.mp3",
+            "p14.mp3",
+            "p15.mp3",
+            "p16.mp3",
+            "p17.mp3",
+            "p18.mp3",
+            "p19.mp3",
+            "p20.mp3",
+            "p21.mp3",
+            "p22.mp3",
+            "p23.mp3",
+            "p24.mp3",
+            "p25.mp3",
+            "p26.mp3",
+            "p27.mp3",
+            "p28.mp3",
+            "p29.mp3",
+            "p30.mp3",
+            "p31.mp3",
+            "p32.mp3",
+            "p33.mp3",
+            "p34.mp3",
+            "p35.mp3",
+            "p36.mp3",
+            "p37.mp3",
+            "p38.mp3",
+            "p39.mp3",
+            "p40.mp3"
+          ]
+        },
+        {
+          "path": "resources/sound",
+          "include": [
+            "sound21.mp3"
+          ],
+          "aliases": {
+            "sound21.mp3": "town_noise"
+          }
+        }
+      ]
+    }
+  ],
+  "package": "hu.norbisquest.nq1.client.data.bundle",
+  "resourceRoot": "hu/norbisquest/nq1",
+  "sourceRoot": "src/main/java"
+}

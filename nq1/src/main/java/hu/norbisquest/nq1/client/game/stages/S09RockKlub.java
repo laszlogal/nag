@@ -138,7 +138,7 @@ public class S09RockKlub extends NQ1Stage {
 	@Override
 	protected void onStageReady(boolean isFirst) {
 		walkOnFloor();
-		if (NQ1Settings.get().getReferer() == NQ1Ids.VRKFront) {
+		if (getReferer() == NQ1Ids.VRKFront) {
 			addCommandList(
 					Cmd.list(Norbi.Cmd.putTo("Front"),
 							Norbi.walk(getGraph().getVertex("A")),

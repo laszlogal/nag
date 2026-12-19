@@ -2,7 +2,6 @@ package hu.norbisquest.nq1.client.game.stages;
 
 import hu.norbisquest.nagbase.common.engine.Command;
 import hu.norbisquest.nagbase.common.game.StageFactory;
-import hu.norbisquest.nagbase.game.App;
 import hu.norbisquest.nagbase.game.command.Cmd;
 import hu.norbisquest.nagbase.game.command.Cmd.Look;
 import hu.norbisquest.nagbase.game.target.HotSpot;
@@ -24,7 +23,7 @@ public class S04HouseFront extends NQ1Stage {
 	protected void onStageReady(boolean isFirst) {
 		walkOnFloor();
 
-		if (App.getSettings().getReferer() == NQ1Ids.Corridor) {
+		if (getReferer() == NQ1Ids.Corridor) {
 			Norbi.get().putTo("S");
 			addCommand(Norbi.Cmd.turnRight());
 		} else {

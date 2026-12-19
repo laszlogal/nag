@@ -1,3 +1,7 @@
+pluginManagement {
+    includeBuild('nag-resource-plugin')
+}
+
 rootProject.name = 'Norbi Adventure Games'
 
 include 'nag'

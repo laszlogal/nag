@@ -14,8 +14,12 @@ public final class SettingsScreenStateStore implements ScreenStateStore {
     }
 
     @Override
+    public boolean isVisited(ScreenId id) {
+        return settings.isVisited(id);
+    }
+
+    @Override
     public void commit(ScreenId referer, ScreenId current) {
-        settings.setReferer(referer);
-        settings.setScreenId(current);
+        settings.commitScreenVisit(referer, current);
     }
 }

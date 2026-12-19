@@ -297,14 +297,14 @@ public class Hobo extends ActorTarget {
 
 	@Override
 	protected void addAnimations() {
-		setTalkAnimation(NewsStand.INSTANCE.hobo_normal(), NewsStand.Data.hobo_talk);
-		addAnimation(GRAB, NewsStand.Data.hobo_grab, GRAB_SPEED);
-		addAnimation(DRINK, NewsStand.Data.hobo_drink, DRINK_SPEED);
+		setTalkAnimation(NewsStand.INSTANCE.hobo_normal(), NewsStand.Data.hobo_talk());
+		addAnimation(GRAB, NewsStand.Data.hobo_grab(), GRAB_SPEED);
+		addAnimation(DRINK, NewsStand.Data.hobo_drink(), DRINK_SPEED);
 		addAnimation(DRINK_BASE, NewsStand.INSTANCE.hobo_with_alcohol());
-		addAnimation(TALK_ALCOHOL, NewsStand.Data.hobo_talk_alcohol,
+		addAnimation(TALK_ALCOHOL, NewsStand.Data.hobo_talk_alcohol(),
 				TALK_SPEED);
 		addAnimation(READ, NewsStand.INSTANCE.hobo_read_left());
-		addAnimation(TALK_NEWSPAPER, NewsStand.Data.hobo_talk_newspaper,
+		addAnimation(TALK_NEWSPAPER, NewsStand.Data.hobo_talk_newspaper(),
 				TALK_SPEED);
 		addAnimation(GIVE_NEWSPAPER_BACK,
 				NewsStand.INSTANCE.hobo_give_newspaper_back());

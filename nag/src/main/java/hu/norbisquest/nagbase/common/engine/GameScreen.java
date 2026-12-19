@@ -11,7 +11,8 @@ public interface GameScreen extends Destroyable {
 
     boolean isReady();
 
-    void enter();
+    /** Enters the ready screen. The referer may be null on startup. */
+    void enter(ScreenId referer, boolean firstVisit);
 
     void update(double timestamp);
 

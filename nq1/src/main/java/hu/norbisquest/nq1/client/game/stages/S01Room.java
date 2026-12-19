@@ -68,7 +68,7 @@ public class S01Room extends NQ1Stage {
 		}
 
 		private void createProgram() {
-			tvProgram = new NAGAnimation(Room.Data.tv_program);
+			tvProgram = new NAGAnimation(Room.Data.tv_program());
 			tvProgram.setAnimationSpeed(TV_PROGRAM_SPEED);
 			tvProgram.setLoop(false);
 			tvProgram.setVisible(false);
@@ -322,7 +322,7 @@ public class S01Room extends NQ1Stage {
 	protected void onStageReady(boolean isFirst) {
 		addCommand(Norbi.Cmd.setRole(Role.WALK));
 
-		if (App.getSettings().getReferer() == NQ1Ids.Corridor) {
+		if (getReferer() == NQ1Ids.Corridor) {
 			addCommand(Norbi.Cmd.putTo("Corridor"));
 			addCommand(Norbi.walk(getGraph().getVertex("G")));
 			walkOnFloor();

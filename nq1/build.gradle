@@ -1,4 +1,5 @@
 plugins {
+    id 'hu.norbisquest.nag.resources'
     id 'java'
     id 'war'
     id 'org.docstr.gwt'

@@ -1,7 +1,6 @@
 package hu.norbisquest.nq1.client.game.screens;
 
 import com.google.gwt.user.client.ui.FlowPanel;
-import hu.norbisquest.nq1.client.NQ1Settings;
 import hu.norbisquest.nq1.client.data.bundle.Common;
 import hu.norbisquest.nq1.client.factory.NQ1Ids;
 import hu.norbisquest.nqcommon.client.Splash;
@@ -20,7 +19,7 @@ public class TestScreen1 extends Splash {
 
 	@Override
 	public void onClick(int x, int y) {
-		getNavigation().navigateTo(NQ1Settings.get().getReferer());
+		getNavigation().navigateTo(getReferer());
 	}
 
 

@@ -13,7 +13,7 @@ public class BusFrontModel extends StageModel {
 		ambientNoise = Common.INSTANCE.suburb_noise();
 
 		autoPlayMusic = false;
-		heroAudio = BusFront.Data.norbi;
+		heroAudio = BusFront.Data.norbi();
 		heroLines = BusFront.INSTANCE.nLines();
 		setGraph(BusFront.INSTANCE.graph());
 

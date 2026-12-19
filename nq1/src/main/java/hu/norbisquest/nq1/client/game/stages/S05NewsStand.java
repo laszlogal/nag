@@ -211,7 +211,7 @@ public class S05NewsStand extends NQ1Stage {
 	protected void onStageReady(boolean isFirst) {
 		walkOnFloor();
 
-		if (NQ1Settings.get().getReferer() == NQ1Ids.HouseFront) {
+		if (getReferer() == NQ1Ids.HouseFront) {
 			Norbi.get().putTo("S");
 			addCommand(Norbi.Cmd.turnLeft());
 			moveRightSide();

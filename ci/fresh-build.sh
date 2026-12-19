@@ -27,6 +27,7 @@ run_build() {
     local repository_ref="${CI_REPOSITORY_REF:-$DEFAULT_REPOSITORY_REF}"
     local assets_repository="${NQ1_ASSETS_REPOSITORY:-$DEFAULT_ASSETS_REPOSITORY}"
     local ssh_agent_status
+    local preview_directory
 
     mkdir -p "$HOME"
     BUILD_CHECKOUT_DIRECTORY="$(mktemp -d)"
@@ -61,10 +62,25 @@ ${ssh_agent_status}"
     ./gradlew --no-daemon clean test :nq1:gwtCompile
 
     log "Fresh-clone build succeeded"
+
+    if [[ "${CI_PREVIEW:-}" == "1" ]]; then
+        preview_directory="$BUILD_CHECKOUT_DIRECTORY/preview"
+        mkdir -p "$preview_directory"
+
+        log "Assembling browser preview"
+        ./gradlew --no-daemon :nq1:deployGwt \
+            "-Pnq1DeployDirectory=${preview_directory}"
+
+        log "Serving preview at http://localhost:${CI_PREVIEW_PORT:-8080}/nq1.html"
+        exec jwebserver \
+            -b 0.0.0.0 \
+            -p 8080 \
+            -d "$preview_directory"
+    fi
 }
 
 run_container() {
-    local script_directory repository_root image docker_status
+    local script_directory repository_root image docker_status preview_port
     local -a docker_arguments
 
     command -v docker >/dev/null 2>&1 || fail "Docker is not installed or is not on PATH"
@@ -84,10 +100,22 @@ Start Docker Desktop for the current user and verify it with: docker info"
     docker_arguments=(
         run
         --rm
+        --init
         --env "CI_REPOSITORY_URL=${CI_REPOSITORY_URL:-$DEFAULT_REPOSITORY_URL}"
         --env "CI_REPOSITORY_REF=${CI_REPOSITORY_REF:-$DEFAULT_REPOSITORY_REF}"
         --env "NQ1_ASSETS_REPOSITORY=${NQ1_ASSETS_REPOSITORY:-$DEFAULT_ASSETS_REPOSITORY}"
     )
+
+    if [[ "${CI_PREVIEW:-}" == "1" ]]; then
+        preview_port="${CI_PREVIEW_PORT:-8080}"
+        [[ "$preview_port" =~ ^[0-9]+$ ]] || fail "CI_PREVIEW_PORT must be a number"
+        (( preview_port >= 1 && preview_port <= 65535 )) || fail "CI_PREVIEW_PORT must be between 1 and 65535"
+        docker_arguments+=(
+            --env "CI_PREVIEW=1"
+            --env "CI_PREVIEW_PORT=${preview_port}"
+            --publish "127.0.0.1:${preview_port}:8080"
+        )
+    fi
 
     case "$(uname -s)" in
         Darwin)

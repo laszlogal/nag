@@ -28,6 +28,7 @@ public abstract class Screen extends MultiLayer implements GameScreen {
 
 	private ScreenContext context;
 	private ScreenId id;
+	private ScreenId referer;
 	private int zBase;
 
 	Screen(){}
@@ -56,8 +57,13 @@ public abstract class Screen extends MultiLayer implements GameScreen {
 	}
 
 	@Override
-	public void enter() {
-		onAvailable(App.getSettings().isScreenVisited());
+	public final void enter(ScreenId referer, boolean firstVisit) {
+		this.referer = referer;
+		onAvailable(firstVisit);
+	}
+
+	protected final ScreenId getReferer() {
+		return referer;
 	}
 
 	/**

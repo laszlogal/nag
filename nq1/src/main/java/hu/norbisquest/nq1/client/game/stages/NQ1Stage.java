@@ -14,6 +14,7 @@
  import hu.norbisquest.nq1.client.NQ1TextsHUN;
  import hu.norbisquest.nq1.client.data.bundle.Common;
  import hu.norbisquest.nq1.client.factory.InventoryFactory;
+ import hu.norbisquest.nq1.client.factory.NQ1Ids;
  import hu.norbisquest.nq1.client.game.actors.Norbi;
  import hu.norbisquest.nqcommon.client.NQStage;
 
@@ -75,6 +76,15 @@ public abstract class NQ1Stage extends NQStage {
 		if (res.heroLines != null) {
 			Norbi.get().setLines(res.heroLines);
 		}
+	}
+
+	@Override
+	public boolean prepare() {
+		if (!super.prepare()) {
+			return false;
+		}
+		getNorbi().prepareStageAnimations((NQ1Ids) getId());
+		return true;
 	}
 
 	@Override

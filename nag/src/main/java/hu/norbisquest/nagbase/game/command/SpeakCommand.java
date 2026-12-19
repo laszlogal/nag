@@ -11,6 +11,8 @@ import hu.norbisquest.nagbase.game.App;
 import hu.norbisquest.nagbase.game.Walker;
 
 public class SpeakCommand extends ConditionCommand implements IAudioChannelListener, Destroyable {
+	private static final long VOICE_START_TIMEOUT_MS = 3_000;
+
 	private boolean finished;
     private boolean started;
 	private Actor speaker;
@@ -18,7 +20,9 @@ public class SpeakCommand extends ConditionCommand implements IAudioChannelListe
 	private int direction;
 	private int counter;
 	private IAudioChannel voice;
-	private boolean playing = false;
+	private boolean playbackRequested;
+	private boolean playbackStarted;
+	private long voiceStartDeadline;
 	private boolean destroyed = false;
 
 	public SpeakCommand(Actor speaker, String text, DataResource audio, int direction) {
@@ -42,7 +46,9 @@ public class SpeakCommand extends ConditionCommand implements IAudioChannelListe
 	public void start() {
         started = true;
 		finished = false;
-		playing = false;
+		playbackRequested = false;
+		playbackStarted = false;
+		voiceStartDeadline = System.currentTimeMillis() + VOICE_START_TIMEOUT_MS;
 		if (Browser.isAndroid()) {
 			App.setToolbarVisible(false);
 		}
@@ -86,8 +92,7 @@ public class SpeakCommand extends ConditionCommand implements IAudioChannelListe
 
 	@Override
 	public void onPlay(IAudioChannel channel) {
-		// App.debug("[SPEECH] onPlay");
-
+		playbackStarted = true;
 	}
 
 	@Override
@@ -99,7 +104,6 @@ public class SpeakCommand extends ConditionCommand implements IAudioChannelListe
 	@Override
 	public void onEnded(IAudioChannel channel) {
 		App.debug("[SPEECH] onEnd");
-		playing = false;
 		endSpeak();
 
 	}
@@ -107,12 +111,15 @@ public class SpeakCommand extends ConditionCommand implements IAudioChannelListe
     @Override
     public void onError(IAudioChannel channel, String message) {
         App.warn(message);
-        channel.destroy();
+        fallBackToText();
+    }
+
+    private void fallBackToText() {
+        IAudioChannel pendingVoice = voice;
         voice = null;
-        playing = false;
-        // Continue with the existing timed text/animation path.
+        pendingVoice.destroy();
         counter = 0;
-        if (started) startTalkAnimation();
+        if (started && !playbackRequested) startTalkAnimation();
     }
 
 	@Override
@@ -128,7 +135,6 @@ public class SpeakCommand extends ConditionCommand implements IAudioChannelListe
 	private void endSpeak() {
         started = false;
 		finished = true;
-		playing = false;
 		speaker.stopTalking();
 		counter = 0;
 	}
@@ -141,10 +147,14 @@ public class SpeakCommand extends ConditionCommand implements IAudioChannelListe
 	            endSpeak();
 	            return;
             }
-			if (!playing) {
+			// A browser can leave audio pending until the player interacts.
+			if (!playbackStarted && System.currentTimeMillis() >= voiceStartDeadline) {
+				fallBackToText();
+				return;
+			}
+			if (!playbackRequested) {
 				playVoice();
 			}
-			// removing for failsafe :)
  			return;
 		}
 
@@ -172,8 +182,8 @@ public class SpeakCommand extends ConditionCommand implements IAudioChannelListe
 		}
 		startTalkAnimation();
 		voice.setVolume(1);
+		playbackRequested = true;
 		voice.play(false);
-		playing = true;
 	}
 
 	@Override

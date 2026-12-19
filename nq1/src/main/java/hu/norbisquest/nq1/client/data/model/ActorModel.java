@@ -33,7 +33,7 @@ public class ActorModel {
 		res.textY = 90;
 		res.textStyleName = "newsAgent";
 		res.lines = NewsStand.INSTANCE.newsAgentLines();
-		res.addAudio("HU", NewsStand.Data.newsAgent);
+		res.addAudio("HU", NewsStand.Data.newsAgent());
 		return res;
 	}
 
@@ -44,7 +44,7 @@ public class ActorModel {
 		res.textY = 120;
 		res.textStyleName = "hobo";
 		res.lines = NewsStand.INSTANCE.hoboLines();
-		res.addAudio("HU", NewsStand.Data.hobo);
+		res.addAudio("HU", NewsStand.Data.hobo());
 		return res;
 	}
 
@@ -55,7 +55,7 @@ public class ActorModel {
 		res.textY = 50;
 		res.textStyleName = "busDriver";
 		res.lines = BusFront.INSTANCE.busDriverLines();
-		res.addAudio("HU", BusFront.Data.busDriver);
+		res.addAudio("HU", BusFront.Data.busDriver());
 		return res;
 	}
 
@@ -66,7 +66,7 @@ public class ActorModel {
 		res.textY = 132;
 		res.textStyleName = "punk";
 		res.lines = VRKFront.INSTANCE.punkLines();
-		res.addAudio("HU", VRKFront.Data.punk);
+		res.addAudio("HU", VRKFront.Data.punk());
 		return res;
 	}
 
@@ -77,7 +77,7 @@ public class ActorModel {
 		res.textY = 110;
 		res.textStyleName = "szurdi";
 		res.lines = RockKlub.INSTANCE.szurdiLines();
-		res.addAudio("HU", RockKlub.Data.szurdi);
+		res.addAudio("HU", RockKlub.Data.szurdi());
 		return res;
 	}
 

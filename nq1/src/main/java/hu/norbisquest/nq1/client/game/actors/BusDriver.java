@@ -209,7 +209,7 @@ public class BusDriver extends ActorTarget {
 
 	@Override
 	protected void addAnimations() {
-		setTalkAnimation(BusFront.INSTANCE.bus_driver(), BusFront.Data.bus_driver_talk);
+		setTalkAnimation(BusFront.INSTANCE.bus_driver(), BusFront.Data.bus_driver_talk());
 		changeAnimation(NORMAL);
 		goingBack = false;
 		stop();

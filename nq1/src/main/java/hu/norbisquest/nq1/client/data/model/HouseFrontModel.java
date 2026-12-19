@@ -17,7 +17,7 @@ public class HouseFrontModel extends StageModel {
 		ambientNoise = Common.INSTANCE.suburb_noise();
 
 		autoPlayMusic = false;
-		heroAudio = HouseFront.Data.norbi;
+		heroAudio = HouseFront.Data.norbi();
 		heroLines = HouseFront.INSTANCE.nLines();
 		addHotSpot(HouseFront.HotSpots.HOUSE_DOOR, NQ1Texts.s04_house_door,
 				60, 180);
