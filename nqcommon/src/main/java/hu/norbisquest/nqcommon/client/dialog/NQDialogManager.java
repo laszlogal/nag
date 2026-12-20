@@ -72,6 +72,9 @@ public abstract class NQDialogManager extends AbstractDialogManager {
 			inventory.center();
 			inventory.show();
 			add(inventory);
+			// The toolbar can suspend the stage before the modal takes the pointer.
+			// Inventory commands still run on the stage's command queue.
+			App.resume();
 		}
 
 	}

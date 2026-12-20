@@ -49,20 +49,44 @@ describe('Room wardrobe', () => {
     subtitle(pickupEnd).should('not.exist');
     waitForCursor('@examineCursor');
 
-    // The toolbar suspends the stage while hovered. Move off it into the dialog.
-    cy.get('[aria-label="Open inventory"]').click().trigger('mouseout', { force: true });
+    cy.get('[aria-label="Open inventory"]').click();
     cy.get(`${inventory} .buttons .gwt-PushButton`).first().click();
     waitForCursor('@examineCursor');
     cy.get(`${inventory} .itemsPanel img`).should('have.length', 1).and('be.visible').click();
-    cy.get('.gwt-PopupPanelGlass').click(75, 650);
-    cy.get(inventory).should('not.exist');
-    // Resume stage updates after moving from the toolbar through the modal.
-    cy.get('.toolbar').trigger('mouseout', { force: true, eventConstructor: 'MouseEvent' });
     subtitle('Ebben tartom a spórolt pénzem.').should('be.visible');
     subtitle('Csak tudnám hol van.').should('be.visible');
     subtitle('Csak tudnám hol van.').should('not.exist');
     waitForCursor('@examineCursor');
+    cy.get(inventory).should('be.visible');
+    cy.get('.gwt-PopupPanelGlass').click(75, 650);
+    cy.get(inventory).should('not.exist');
     clickRoom(0.25, 0.49);
     subtitle('A tévém.').should('be.visible');
+  });
+
+  it('uses the key on the piggy bank while inventory stays open', () => {
+    cy.intercept('GET', '/nq1.html*', (request) => {
+      request.continue((response) => {
+        response.body = response.body.replace(/<body[^>]*>/i, '$&<div id="beta" hidden></div>');
+      });
+    });
+    cy.visit('/nq1.html?id=Room&inv=1');
+    const inventory = '.inventoryDialog';
+    const introEnd = 'Össze kéne kaparnom kétezret a tagságira.';
+    cy.contains('.subtitle', introEnd).should('be.visible');
+    cy.contains('.subtitle', introEnd).should('not.exist');
+
+    cy.get('[aria-label="Open inventory"]').click();
+    cy.get(`${inventory} .buttons .gwt-PushButton`).eq(1).click();
+    cy.get(`${inventory} [data-item-id="SLEEVE_KEY"]`).click();
+    cy.get(`${inventory} [data-item-id="SLEEVE"]`).click();
+
+    cy.contains('.subtitle', 'Hát ez csak 1900 Forint.').should('be.visible');
+    cy.contains('.subtitle', 'Kéne még egy százas').should('be.visible');
+    cy.contains('.subtitle', 'Kéne még egy százas').should('not.exist');
+    cy.get(inventory).should('be.visible');
+    cy.get(`${inventory} .buttons .gwt-PushButton`).first().click();
+    cy.get(`${inventory} [data-item-id="SLEEVE"]`).click();
+    cy.contains('.subtitle', 'Ebben volt a pénzem.').should('be.visible');
   });
 });

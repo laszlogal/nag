@@ -227,6 +227,7 @@ public abstract class NQInventoryDialog extends NQButtonDialog implements Invent
         imagePanel.clear();
         for (final InventoryItem item : App.getInventory().getItems()) {
             Image img = item.getImage().getGWTImage();
+            img.getElement().setAttribute("data-item-id", item.getId().toString());
             imagePanel.add(img);
             img.setVisible(true);
             addItemHandlers(item);
@@ -296,6 +297,7 @@ public abstract class NQInventoryDialog extends NQButtonDialog implements Invent
 
 	@Override
 	public void onClose(CloseEvent event) {
+        super.onClose(event);
         closeTimer.cancel();
 	}
 
