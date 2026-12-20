@@ -136,12 +136,13 @@ public class S01Room extends NQ1Stage {
 		}
 
 		List<Command> openDrawer(boolean open) {
+			Norbi hero = getNorbi();
 			return Cmd.asList(
-					Norbi.Cmd.face(Norbi.GRAB_FRONT),
+					Cmd.wrap(() -> hero.changeAnimation(Norbi.GRAB_FRONT)),
 					Cmd.playSfx(Room.INSTANCE.drawer_sound(), false),
 					Cmd.pause(5),
 					Cmd.setItemVisible(S01Room.this, Room.HotSpots.DRAWER, open),
-					Norbi.Cmd.turnFront());
+					Cmd.wrap(() -> hero.turnTo(Look.FRONT)));
 		}
 
 		@Override
@@ -168,21 +169,22 @@ public class S01Room extends NQ1Stage {
 	private class DrawerControl extends DeskControl {
 		@Override
 		public List<Command> onExamine(int x, int y) {
+			Norbi hero = getNorbi();
 			List<Command> list = Cmd.list(walkLabel(),
-					Norbi.Cmd.turnFront(), Norbi.say(N01.WHATS_IN_DRAWER));
+					Cmd.wrap(() -> hero.turnTo(Look.FRONT)),
+					hero.sayLine(N01.WHATS_IN_DRAWER));
 
 			if (NQ1Settings.get().isKeyFoundInDrawer()) {
-				list.addAll(Cmd.list(Norbi.say(N01.KEY_FOR_SLEEVE),
-						Norbi.say(N01.TAKE_IT),
-						Norbi.Cmd.take(S01Room.this,
-								null, InventoryModel.Ids.SLEEVE_KEY),
-						Norbi.Cmd.face(Norbi.GRAB_FRONT),
+				list.addAll(Cmd.asList(hero.sayLine(N01.KEY_FOR_SLEEVE),
+						hero.sayLine(N01.TAKE_IT),
+						new TakeCommand(App.getInventory().getFactory().createItem(InventoryModel.Ids.SLEEVE_KEY)),
+						Cmd.wrap(() -> hero.changeAnimation(Norbi.GRAB_FRONT)),
 						Cmd.playSfx(Common.INSTANCE.take_sfx(), false),
 						Cmd.pause(10),
 						Cmd.resetMode(),
-						Norbi.Cmd.face(Norbi.WALK_FRONT)));
+						Cmd.wrap(() -> hero.changeAnimation(Norbi.WALK_FRONT))));
 			} else {
-				list.add(Norbi.say(N01.EVERYTHING_I_DONT_NEED));
+				list.add(hero.sayLine(N01.EVERYTHING_I_DONT_NEED));
 			}
 			return list;
 		}

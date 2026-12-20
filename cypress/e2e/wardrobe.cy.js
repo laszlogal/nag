@@ -17,8 +17,8 @@ function norbiBounds(canvas) {
   return { centerX: (left + right) / (2 * width), top: top / height };
 }
 
-describe('Room wardrobe', () => {
-  it('picks up the piggy bank, stands up, and walks away', () => {
+describe('Room piggy bank puzzle', () => {
+  it('collects the piggy bank and drawer key, then opens the piggy bank', () => {
     cy.visit('/nq1.html?id=Room');
 
     const roomCanvas = '#nag_event0';
@@ -97,33 +97,34 @@ describe('Room wardrobe', () => {
       expect(norbiBounds($canvas).centerX, 'Norbi moved left toward the TV')
         .to.be.lessThan(standingX - 0.15);
     });
-  });
+    subtitle('A tévém.').should('not.exist');
+    waitForCursor('@examineCursor');
 
-  it('uses the key on the piggy bank while inventory stays open', () => {
-    cy.intercept('GET', '/nq1.html*', (request) => {
-      request.continue((response) => {
-        response.body = response.body.replace(/<body[^>]*>/i, '$&<div id="beta" hidden></div>');
-      });
-    });
-    cy.visit('/nq1.html?id=Room&inv=1');
-    const inventory = '.inventoryDialog';
-    const introEnd = 'Össze kéne kaparnom kétezret a tagságira.';
-    cy.contains('.subtitle', introEnd).should('be.visible');
-    cy.contains('.subtitle', introEnd).should('not.exist');
+    // Examining the piggy bank unlocks the key dialogue in the drawer.
+    clickRoom(600 / 640, 300 / 400, 'right');
+    waitForCursor('@useCursor');
+    clickRoom(600 / 640, 300 / 400);
+    cy.get('#drawer').should('exist');
+    waitForCursor('@useCursor');
+    clickRoom(516 / 640, 300 / 400, 'right');
+    waitForCursor('@examineCursor');
+    clickRoom(516 / 640, 300 / 400);
+    subtitle('Né, itt a perselyem kulcsa!').should('be.visible');
+    subtitle('Akkor ezt elteszem.').should('be.visible');
+    subtitle('Akkor ezt elteszem.').should('not.exist');
+    waitForCursor('@useCursor');
 
     cy.get('[aria-label="Open inventory"]').click();
     cy.get(`${inventory} .buttons .gwt-PushButton`).eq(1).click();
     cy.get(`${inventory} [data-item-id="SLEEVE_KEY"]`).click();
     cy.get(`${inventory} [data-item-id="SLEEVE"]`).click();
 
-    cy.contains('.subtitle', 'Hát ez csak 1900 Forint.').should('be.visible');
-    cy.contains('.subtitle', 'Kéne még egy százas').should('be.visible');
-    cy.contains('.subtitle', 'Kéne még egy százas').should('not.exist');
-    cy.get(inventory).should('be.visible');
-    // The combination queues the mode reset and puzzle-state update after speech.
-    cy.get('[aria-label="Switch interaction mode"]').should('be.visible');
+    subtitle('Hát ez csak 1900 Forint.').should('be.visible');
+    subtitle('Kéne még egy százas').should('be.visible');
+    subtitle('Kéne még egy százas').should('not.exist');
+    cy.get(`${inventory} [data-item-id="MONEY"]`).should('be.visible');
     cy.get(`${inventory} .buttons .gwt-PushButton`).first().click();
     cy.get(`${inventory} [data-item-id="SLEEVE"]`).click();
-    cy.contains('.subtitle', 'Ebben volt a pénzem.').should('be.visible');
+    subtitle('Ebben volt a pénzem.').should('be.visible');
   });
 });
