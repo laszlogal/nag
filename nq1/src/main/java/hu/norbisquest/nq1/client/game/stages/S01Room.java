@@ -268,15 +268,16 @@ public class S01Room extends NQ1Stage {
 
 		@Override
 		public List<Command> onExamine(int x, int y) {
+			Norbi hero = getNorbi();
 			return Cmd.list(walkLabel(), lookUp(),
-					Norbi.say(N01.PRISON_BREAK),
-					lookFront(), Norbi.say(N01.HOWTO_ESCAPE));
+					hero.sayLine(N01.PRISON_BREAK),
+					lookFront(), hero.sayLine(N01.HOWTO_ESCAPE));
 		}
 
 		@Override
 		public List<Command> onUse(int x, int y) {
 			return Cmd.list(walkLabel(), lookUp(),
-					Norbi.say(N01.NO_PULL_DOWN));
+					getNorbi().sayLine(N01.NO_PULL_DOWN));
 		}
 
 		@Override
