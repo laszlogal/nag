@@ -7,6 +7,7 @@ plugins {
 }
 
 def devModule = 'hu.norbisquest.nq1.NQ1'
+def dialogueTestModule = providers.gradleProperty('nq1DialogueTest')
 def generatedSassDir = layout.buildDirectory.dir('generated/gwt-sass')
 def generatedSassPackage = 'hu/norbisquest/nq1/client/data/css'
 def compiledGwtWar = layout.buildDirectory.dir('gwt/war')
@@ -135,12 +136,18 @@ gwt {
     sourceLevel = '17'
 
     modules = [devModule]
+    if (dialogueTestModule.isPresent()) {
+        modules.add('hu.norbisquest.nq1.DialogueTest')
+    }
 
     extraSourceDirs = files(
         rootProject.file('nag/src/main/java'),
         rootProject.file('nqcommon/src/main/java'),
         generatedSassDir
     )
+    if (dialogueTestModule.isPresent()) {
+        extraSourceDirs.from('src/browserTest/java')
+    }
 
     maxHeapSize = '1024M'
 
@@ -203,7 +210,9 @@ tasks.register('copyGwtToWar', Copy) {
     description = 'Copies the gwtCompile output into nq1/war.'
     dependsOn tasks.named('gwtCompile')
 
-    from(compiledGwtWar)
+    from(compiledGwtWar) {
+        exclude 'dialogue_test/**', 'WEB-INF/deploy/dialogue_test/**'
+    }
     into(sourceWar)
 }
 
@@ -242,7 +251,9 @@ tasks.register('deployGwt') {
                 exclude 'nq1/**'
                 exclude 'WEB-INF/deploy/**'
             }
-            from(compiledGwtWar)
+            from(compiledGwtWar) {
+                exclude 'dialogue_test/**', 'WEB-INF/deploy/dialogue_test/**'
+            }
             into(destination)
         }
 

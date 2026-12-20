@@ -65,16 +65,16 @@ public abstract class NQ1Stage extends NQStage {
 
 	NQ1Stage(StageFactory factory) {
 		super(factory);
-//		NQ1Settings.get().addHero(Norbi.get());
 		addActor(Norbi.get());
-		StageModel res = getResource();
-		if (res.heroAudio != null) {
-			Norbi.get().setAudio(res.heroAudio);
-		}
+	}
 
-		if (res.heroLines != null) {
-			Norbi.get().setLines(res.heroLines);
-		}
+	@Override
+	protected void onAvailable(boolean isFirst) {
+		StageModel resource = getResource();
+		Norbi norbi = getNorbi();
+		norbi.setAudio(resource.heroAudio);
+		norbi.setLines(resource.heroLines);
+		super.onAvailable(isFirst);
 	}
 
 	@Override

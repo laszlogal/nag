@@ -104,7 +104,7 @@ public abstract class Actor extends MultiAnimation implements Loadable {
 	protected Actor(String name, Map<Integer, String> lines,
 					List<DataResource> audioData) {
 		this(name);
-		speaker = new Speaker(name, lines, audioData);
+		speaker = new Speaker(lines, audioData);
 		subLabel = new NAGLabel();
 		// subLabel.addStyleName("subtitle");
 		// App.getMain().add(subLabel);

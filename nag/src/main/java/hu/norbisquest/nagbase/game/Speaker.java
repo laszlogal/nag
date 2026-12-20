@@ -7,48 +7,35 @@ import java.util.List;
 import java.util.Map;
 
 class Speaker extends NAGObject {
-	private String name;
 	private Map<Integer, String> lineMap;
 	private List<DataResource> audioData;
 	private List<String> lines = null;
 
-	Speaker(String name, Map<Integer, String> lines,
+	Speaker(Map<Integer, String> lines,
 			List<DataResource> audioData) {
-		this.name = name;
 		this.setLineMap(lines);
 		this.setAudioData(audioData);
 	}
 
 	public Speech speak(int idx) {
-
-		if (getAudioData().size() < idx - 1) {
-			App.warn("[" + name + "] No audio for index " + idx);
-			return null;
-
-		}
+		int index = idx - 1;
+		DataResource audio = audioData != null && index >= 0 && index < audioData.size()
+				? audioData.get(index) : null;
 
 		if (lines != null) {
-			String text = idx - 1 < lines.size() ? lines.get(idx - 1) : "Bug in lines at " + (idx - 1);
+			String text = index >= 0 && index < lines.size() ? lines.get(index) : "Bug in lines at " + index;
 			if (App.isDebug()) {
 				text += "(" + App.getDebugMessage() + ")";
 			}
-			return new Speech(text, getAudioData().get(idx - 1));
+			return new Speech(text, audio);
 
 		}
 
-		return new Speech(getLineMap().get(idx), getAudioData().get(idx - 1));
-	}
-
-	private List<DataResource> getAudioData() {
-		return audioData;
+		return new Speech(lineMap == null ? null : lineMap.get(idx), audio);
 	}
 
 	public void setAudioData(List<DataResource> audioData) {
 		this.audioData = audioData;
-	}
-
-	private Map<Integer, String> getLineMap() {
-		return lineMap;
 	}
 
 	public void setLineMap(Map<Integer, String> lineMap) {

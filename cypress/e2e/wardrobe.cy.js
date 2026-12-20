@@ -85,6 +85,8 @@ describe('Room wardrobe', () => {
     cy.contains('.subtitle', 'Kéne még egy százas').should('be.visible');
     cy.contains('.subtitle', 'Kéne még egy százas').should('not.exist');
     cy.get(inventory).should('be.visible');
+    // The combination queues the mode reset and puzzle-state update after speech.
+    cy.get('[aria-label="Switch interaction mode"]').should('be.visible');
     cy.get(`${inventory} .buttons .gwt-PushButton`).first().click();
     cy.get(`${inventory} [data-item-id="SLEEVE"]`).click();
     cy.contains('.subtitle', 'Ebben volt a pénzem.').should('be.visible');
