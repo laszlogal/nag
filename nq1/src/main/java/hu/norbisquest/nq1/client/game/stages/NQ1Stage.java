@@ -99,7 +99,7 @@ public abstract class NQ1Stage extends NQStage {
 	}
 
 	void walkOnFloor() {
-		Norbi.get().setWalkSfx(Common.INSTANCE.walk_floor1(),
+		getNorbi().setWalkSfx(Common.INSTANCE.walk_floor1(),
 				Common.INSTANCE.walk_floor2());
 	}
 

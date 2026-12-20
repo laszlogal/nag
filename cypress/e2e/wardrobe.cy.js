@@ -57,6 +57,8 @@ describe('Room piggy bank puzzle', () => {
     subtitle(introEnd).should('be.visible');
     subtitle(introEnd).should('not.exist');
     cy.get(inventory).should('not.exist');
+    // The last subtitle can disappear a frame before the game restores the use cursor.
+    cy.get('body').should(($body) => expect($body.css('cursor')).to.match(/\) 4 0, auto$/));
     rememberCursor('useCursor');
 
     clickRoom(0.54, 0.70);

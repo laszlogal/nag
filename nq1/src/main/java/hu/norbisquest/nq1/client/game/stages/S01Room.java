@@ -12,6 +12,7 @@ import hu.norbisquest.nagbase.game.command.Cmd;
 import hu.norbisquest.nagbase.game.command.Cmd.Look;
 import hu.norbisquest.nagbase.game.command.TakeCommand;
 import hu.norbisquest.nagbase.game.target.HotSpot;
+import hu.norbisquest.nagbase.game.walk.WalkPoint;
 import hu.norbisquest.nq1.client.NQ1Settings;
 import hu.norbisquest.nq1.client.data.bundle.Common;
 import hu.norbisquest.nq1.client.data.bundle.Room;
@@ -309,14 +310,16 @@ public class S01Room extends NQ1Stage {
 
 	@Override
 	protected void onStageReady(boolean isFirst) {
-		addCommand(Norbi.Cmd.setRole(Role.WALK));
+		Norbi hero = getNorbi();
+		addCommand(Cmd.wrap(() -> hero.setRole(Role.WALK)));
 
 		if (getReferer() == NQ1Ids.Corridor) {
-			addCommand(Norbi.Cmd.putTo("Corridor"));
-			addCommand(Norbi.walk(getGraph().getVertex("G")));
+			addCommand(Cmd.wrap(() -> hero.putTo("Corridor")));
+			WalkPoint doorway = getGraph().getVertex("G");
+			addCommand(Cmd.walk(hero, (int) doorway.getX(), (int) doorway.getY()));
 			walkOnFloor();
 		} else {
-			addCommand(Norbi.Cmd.putTo("S"));
+			addCommand(Cmd.wrap(() -> hero.putTo("S")));
 			walkOnCarpet();
 		}
 
@@ -445,7 +448,7 @@ public class S01Room extends NQ1Stage {
 
 	private void walkOnCarpet() {
 		onFloor = false;
-		Norbi.get().setWalkSfx(
+		getNorbi().setWalkSfx(
 				Room.INSTANCE.walk_carpet1(),
 				Room.INSTANCE.walk_carpet2());
 
