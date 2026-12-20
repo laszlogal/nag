@@ -382,6 +382,9 @@ public abstract class Walker extends Actor {
 	}
 
 	public void setAlgorithm(WalkAlgorithm algorithm) {
+		if (this.algorithm != algorithm) {
+			route = null;
+		}
 		this.algorithm = algorithm;
 	}
 

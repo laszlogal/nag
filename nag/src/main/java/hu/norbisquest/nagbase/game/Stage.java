@@ -22,6 +22,7 @@ import hu.norbisquest.nagbase.game.command.OneShotCommand;
 import hu.norbisquest.nagbase.game.conversation.ConversationView;
 import hu.norbisquest.nagbase.game.gui.Toolbar.ToolbarListener;
 import hu.norbisquest.nagbase.game.target.*;
+import hu.norbisquest.nagbase.game.walk.WalkAlgorithm;
 
 import java.util.List;
 
@@ -64,13 +65,19 @@ public abstract class Stage extends Screen
 
 	}
 
-	protected void setWalker(Walker walker) {
+	protected final void attachWalker(Walker walker, WalkAlgorithm algorithm) {
 		this.walker = walker;
-
+		walker.setAlgorithm(algorithm);
+		walker.setRegionListener(this);
 	}
 
-	protected void detachWalker(Walker walker) {
-		walker.setAlgorithm(null);
+	protected final void detachWalker() {
+		// The listener identifies the stage that currently owns the binding.
+		if (walker != null && walker.getRegionListener() == this) {
+			walker.setRegionListener(null);
+			walker.setAlgorithm(null);
+		}
+		walker = null;
 	}
 
 	protected MaskedLayer getForeground() {
@@ -430,6 +437,7 @@ public abstract class Stage extends Screen
 
 	@Override
 	public final void doDestroy() {
+		detachWalker();
 		App.infoDestroy("stage " + getId());
 		onLeaveStage();
 		removeActors();

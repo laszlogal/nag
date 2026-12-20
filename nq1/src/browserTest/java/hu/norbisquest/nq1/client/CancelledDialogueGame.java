@@ -11,6 +11,7 @@ import hu.norbisquest.nagbase.game.engine.ScreenCreationCallback;
 import hu.norbisquest.nagbase.game.engine.ScreenFactory;
 import hu.norbisquest.nagbase.game.engine.StagedScreen;
 import hu.norbisquest.nagbase.game.gui.GameBuilder;
+import hu.norbisquest.nagbase.game.walk.WalkAlgorithm;
 import hu.norbisquest.nq1.client.data.speech.N01;
 import hu.norbisquest.nq1.client.factory.NQ1Ids;
 import hu.norbisquest.nq1.client.game.actors.Norbi;
@@ -32,15 +33,27 @@ public final class CancelledDialogueGame extends NQ1Game {
                         return;
                     }
                     var room = App.getCurrentStage();
-                    Speech before = Norbi.get().speak(N01.MY_TV.value());
+                    Norbi norbi = Norbi.get();
+                    Speech before = norbi.speak(N01.MY_TV.value());
+                    WalkAlgorithm roomGraph = norbi.getAlgorithm();
+                    if (roomGraph == null || !roomGraph.isValid() || norbi.getRegionListener() != room) {
+                        throw new AssertionError("Room did not attach its walking state");
+                    }
                     factory.create(id, navigation, new ScreenCreationCallback() {
                         @Override
                         public void onSuccess(StagedScreen candidate) {
                             callback.onSuccess(candidate);
                             boolean pending = coordinator.getState() == ScreenCoordinator.State.LOADING
                                     && App.getCurrentStage() == room && !candidate.isDestroyed();
+                            if (norbi.getAlgorithm() != roomGraph || norbi.getRegionListener() != room) {
+                                throw new AssertionError("Preparing Corridor changed Room walking state");
+                            }
                             coordinator.stop();
-                            Speech after = Norbi.get().speak(N01.MY_TV.value());
+                            if (norbi.getAlgorithm() != roomGraph || !roomGraph.isValid()
+                                    || norbi.getRegionListener() != room) {
+                                throw new AssertionError("Cancelling Corridor changed Room walking state");
+                            }
+                            Speech after = norbi.speak(N01.MY_TV.value());
                             if (!pending || !candidate.isDestroyed() || App.getCurrentStage() != room
                                     || !"A tévém.".equals(before.getText()) || before.getAudio() == null
                                     || !before.getText().equals(after.getText())

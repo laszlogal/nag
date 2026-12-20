@@ -243,15 +243,13 @@ public abstract class NQStage extends Stage {
 
 		setMasks(getResource().maskTop, getResource().maskBottom);
 
-		setWalker(getNorbi());
 		return true;
 	}
 
 	@Override
 	public boolean unload() {
-		super.unload();
-		detachWalker(getNorbi());
-		return true;
+		detachWalker();
+		return super.unload();
 	}
 
 	@Override
@@ -259,11 +257,10 @@ public abstract class NQStage extends Stage {
 		StageModel res = getResource();
 		disableDebug();
 		super.onAvailable(isFirst);
-		setWalkGraph(res.graphModel, res.graphData);
+		setupWalking(res.graphModel, res.graphData);
 		setHotSpots(res.hotSpots);
 		setStageItems(res.stageItems);
 		updateActors();
-		getNorbi().setRegionListener(this);
 		setAudio();
 		addCommand(Cmd.wrap(App.getSettings()::restoreHeroes));
         onStageReady(isFirst);
@@ -271,15 +268,13 @@ public abstract class NQStage extends Stage {
 
 	protected abstract void onStageReady(boolean isFirst);
 
-	private void setWalkGraph(WalkGraphModel model, String data) {
+	private void setupWalking(WalkGraphModel model, String data) {
 		if (data != null) {
 			graph = new WalkGraph(data);
-			getNorbi().setAlgorithm(graph);
-
 		} else if (model != null) {
 			graph = new WalkGraph(model);
-			getNorbi().setAlgorithm(graph);
 		}
+		attachWalker(getNorbi(), graph);
 	}
 
 	private void setHotSpots(List<HotSpot> hotSpots) {
@@ -594,7 +589,10 @@ public abstract class NQStage extends Stage {
     @Override
     public final void destroyResources() {
 	    App.infoDestroy("NQStage resources");
-        graph = null;
+        if (graph != null) {
+            graph.destroy();
+            graph = null;
+        }
         resource.destroy();
         resource = null;
         info.removeFromParent();

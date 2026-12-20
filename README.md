@@ -143,7 +143,8 @@ uncaught application exceptions fail tests. Cypress saves failure screenshots
 under `cypress/screenshots` (ignored by Git).
 
 The cancelled-dialogue test uses a separate GWT module to stop the transition
-after Corridor has been prepared and before it enters. Build it with
+after Corridor has been prepared and before it enters. It checks that Room
+keeps its dialogue, walk graph, and region listener. Build it with
 `./gradlew :nq1:gwtCompile -Pnq1DialogueTest`. Copy
 `nq1/src/browserTest/dialogue-test.html` into `nq1/build/gwt/war` and serve that
 directory. With Cypress pointed at that server, run
