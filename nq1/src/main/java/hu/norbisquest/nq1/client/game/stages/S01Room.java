@@ -99,32 +99,22 @@ public class S01Room extends NQ1Stage {
 			if (NQ1Settings.get().isTvWatched()) {
 				return walkAndSay(N01.NO_TV_NOW);
 			}
+			Norbi hero = getNorbi();
 			return Cmd.list(
 					walkAndSay(N01.ANY_INTERESTING),
-					Norbi.walk(getGraph().getVertex("S")),
-					new OneShotCommand() {
-						@Override
-						public void start() {
-							getForeground().setMaskEnable(false);
-
-							tvProgram.start();
-							NQ1Settings.get().setTvWatched(true);
-						}
-					},
-					Norbi.Cmd.putTo("SIT"),
-					Norbi.Cmd.face(Norbi.SIT_ON_BED),
+					walkTo("S"),
+					Cmd.wrap(() -> {
+						getForeground().setMaskEnable(false);
+						tvProgram.start();
+						NQ1Settings.get().setTvWatched(true);
+					}),
+					Cmd.wrap(() -> hero.putTo("SIT")),
+					Cmd.wrap(() -> hero.changeAnimation(Norbi.SIT_ON_BED)),
 					Cmd.playSfx(Room.INSTANCE.tv_sound()),
-					new OneShotCommand() {
-
-						@Override
-						public void start() {
-							getForeground().setMaskEnable(true);
-
-						}
-					},
-					Norbi.Cmd.turnFront(),
-					Norbi.Cmd.putTo("S"),
-					Norbi.say(N01.NOTHING));
+					Cmd.wrap(() -> getForeground().setMaskEnable(true)),
+					Cmd.wrap(() -> hero.turnTo(Look.FRONT)),
+					Cmd.wrap(() -> hero.putTo("S")),
+					hero.sayLine(N01.NOTHING));
 
 		}
 
@@ -211,10 +201,11 @@ public class S01Room extends NQ1Stage {
 	}
 
 	private void sayIntroSpeech() {
+		Norbi hero = getNorbi();
 		addCommandList(Cmd.list(
-				Norbi.Cmd.turnFront(),
-				Norbi.sayAll(N01.SZURDI_IN_THE_CLUB,
-						N01.NEED_GET_MONEY_FOR_FEE)));
+				Cmd.wrap(() -> hero.turnTo(Look.FRONT)),
+				hero.sayLine(N01.SZURDI_IN_THE_CLUB),
+				hero.sayLine(N01.NEED_GET_MONEY_FOR_FEE)));
 	}
 
 	class WardrobeControl extends NQControl {
