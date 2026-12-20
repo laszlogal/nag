@@ -47,41 +47,29 @@ public abstract class NQStage extends Stage {
 	}
 
 	public abstract class NQControl extends SimpleControl {
+		private Hero hero;
 		private String label;
 		private Look look = null;
 
 		public NQControl() {
-			super(getNorbi());
+			this(null);
 		}
 
 		public NQControl(HotSpot hotSpot) {
-			super(getNorbi(), hotSpot);
+			this(getNorbi(), hotSpot);
+		}
+
+		private NQControl(Hero hero, HotSpot hotSpot) {
+			super(hero, hotSpot);
+			this.hero = hero;
 		}
 
 		List<Command> walkAndSay(String vertex, Look look, SpeechEnum... speeches) {
 			List<Command> list = new ArrayList<>();
 			list.add(walkTo(vertex));
-			switch (look) {
-			case FRONT:
-				list.add(Hero.Cmd.turnFront());
-				break;
-			case LEFT:
-				list.add(Hero.Cmd.turnLeft());
-				break;
-			case RIGHT:
-				list.add(Hero.Cmd.turnRight());
-				break;
-			case UP:
-				list.add(Hero.Cmd.turnBack());
-				break;
-			default:
-				break;
-
-			}
-
-			for (SpeechEnum s : speeches) {
-				list.add(Hero.say(s));
-			}
+			Hero commandHero = hero;
+			list.add(Cmd.wrap(() -> commandHero.turnTo(look)));
+			addSpeech(list, speeches);
 			return list;
 
 		}
@@ -108,10 +96,14 @@ public abstract class NQStage extends Stage {
 		protected List<Command> lookAndSay(SpeechEnum... speeches) {
 			List<Command> list = new ArrayList<>();
 			list.add(lookHotSpot());
-			for (SpeechEnum s : speeches) {
-				list.add(Hero.say(s));
-			}
+			addSpeech(list, speeches);
 			return list;
+		}
+
+		private void addSpeech(List<Command> commands, SpeechEnum... speeches) {
+			for (SpeechEnum speech : speeches) {
+				commands.add(hero.sayLine(speech));
+			}
 		}
 
 		protected List<Command> walkAndDo(List<Command> commands) {
@@ -140,6 +132,7 @@ public abstract class NQStage extends Stage {
 
 		@Override
 		protected void destroyCore() {
+			hero = null;
 			look = null;
 			label = null;
 		}

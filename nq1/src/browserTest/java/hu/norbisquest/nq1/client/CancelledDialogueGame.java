@@ -15,6 +15,7 @@ import hu.norbisquest.nagbase.game.engine.ScreenFactory;
 import hu.norbisquest.nagbase.game.engine.StagedScreen;
 import hu.norbisquest.nagbase.game.gui.GameBuilder;
 import hu.norbisquest.nagbase.game.walk.WalkAlgorithm;
+import hu.norbisquest.nagbase.game.walk.WalkGraph;
 import hu.norbisquest.nq1.client.data.bundle.Room;
 import hu.norbisquest.nq1.client.data.speech.N01;
 import hu.norbisquest.nq1.client.factory.NQ1Ids;
@@ -74,6 +75,8 @@ public final class CancelledDialogueGame extends NQ1Game {
                             try {
                                 verifyRoomControl(room.getHotSpot(Room.HotSpots.TV).getControl().onExamine(0, 0));
                                 Document.get().getBody().setAttribute("data-cancelled-dialogue", "passed");
+                                ControlHeroTest.verify((WalkGraph) roomGraph);
+                                Document.get().getBody().setAttribute("data-control-hero", "passed");
                             } catch (Throwable failure) {
                                 Document.get().getBody().setAttribute("data-cancelled-dialogue", failure.toString());
                                 throw failure;

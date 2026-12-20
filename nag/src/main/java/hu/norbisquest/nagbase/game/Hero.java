@@ -7,6 +7,7 @@ import hu.norbisquest.nagbase.common.engine.Command;
 import hu.norbisquest.nagbase.core.AudioManager;
 import hu.norbisquest.nagbase.core.IAudioChannel;
 import hu.norbisquest.nagbase.game.command.*;
+import hu.norbisquest.nagbase.game.command.Cmd.Look;
 import hu.norbisquest.nagbase.game.target.HotSpot;
 import hu.norbisquest.nagbase.game.target.InventoryItem;
 import hu.norbisquest.nagbase.game.target.StageItem;
@@ -367,8 +368,22 @@ public class Hero extends Walker {
 	}
 
 	public static SpeakCommand say(SpeechEnum s) {
-		App.setDebugMessage(s + " " + s.value());
-		return say(s.value());
+		return (SpeakCommand) INSTANCE.sayLine(s);
+	}
+
+	public Command sayLine(SpeechEnum line) {
+		int index = line.value();
+		App.setDebugMessage(line + " " + index);
+		return sayEnum(speak(index), getTalkDirection());
+	}
+
+	public void turnTo(Look look) {
+		switch (look) {
+			case FRONT -> turnFront();
+			case LEFT -> turnLeft();
+			case RIGHT -> turnRight();
+			case UP -> turnBack();
+		}
 	}
 
 	private static SpeakCommand say(int speechIdx, int direction) {
