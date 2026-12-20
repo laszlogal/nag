@@ -13,16 +13,17 @@ import java.util.List;
 
 public abstract class SimpleControl extends Cmd implements TargetControl {
 
-	private static Walker walker;
+	private Walker walker;
 	private HotSpot hotSpot;
 	private boolean destroyed = false;
 
-	protected SimpleControl(HotSpot hotSpot) {
-		this.hotSpot = hotSpot;
+	protected SimpleControl(Walker walker) {
+		this(walker, null);
 	}
 
-	protected SimpleControl() {
-		this.hotSpot = null;
+	protected SimpleControl(Walker walker, HotSpot hotSpot) {
+		this.walker = walker;
+		this.hotSpot = hotSpot;
 	}
 
     protected Command walk(WalkPoint walkPoint) {
@@ -77,10 +78,6 @@ public abstract class SimpleControl extends Cmd implements TargetControl {
 	public List<Command> onWalk(int x, int y) {
 		// TODO Auto-generated method stub
 		return null;
-	}
-
-    protected static void setWalker(Walker walker) {
-		SimpleControl.walker = walker;
 	}
 
     public void setHotSpot(HotSpot hotSpot) {

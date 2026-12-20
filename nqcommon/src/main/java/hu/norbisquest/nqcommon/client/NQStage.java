@@ -51,12 +51,11 @@ public abstract class NQStage extends Stage {
 		private Look look = null;
 
 		public NQControl() {
-			setWalker(getNorbi());
+			super(getNorbi());
 		}
 
 		public NQControl(HotSpot hotSpot) {
-			super(hotSpot);
-			setWalker(getNorbi());
+			super(getNorbi(), hotSpot);
 		}
 
 		List<Command> walkAndSay(String vertex, Look look, SpeechEnum... speeches) {

@@ -2,7 +2,7 @@
 const dialogueFixture = Cypress.expose('dialogueFixture') ? it : it.skip;
 
 describe('Cancelled stage transition', () => {
-  dialogueFixture('keeps Room walking state and dialogue when Corridor is cancelled', () => {
+  dialogueFixture('keeps Room controls, walking state and dialogue when Corridor is cancelled', () => {
     cy.visit('/dialogue-test.html?id=Room');
     cy.get('body').should('have.attr', 'data-cancelled-dialogue', 'passed');
   });

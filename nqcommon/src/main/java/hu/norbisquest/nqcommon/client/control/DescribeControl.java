@@ -2,6 +2,7 @@ package hu.norbisquest.nqcommon.client.control;
 
 import hu.norbisquest.nagbase.common.engine.Command;
 import hu.norbisquest.nagbase.game.Speech;
+import hu.norbisquest.nagbase.game.Walker;
 import hu.norbisquest.nagbase.game.target.HotSpot;
 import hu.norbisquest.nagbase.game.target.HotSpot.Id;
 import hu.norbisquest.nagbase.game.walk.WalkPoint;
@@ -24,7 +25,8 @@ class DescribeControl extends SimpleControl {
 	private boolean walkToExamine;
 	private boolean walkToUse;
 
-	private DescribeControl(boolean walkToExamine, boolean walkToUse) {
+	private DescribeControl(Walker walker, boolean walkToExamine, boolean walkToUse) {
+		super(walker);
 		walkPoint = null;
 		examineList = new ArrayList<>();
 		useList = new ArrayList<>();
@@ -34,16 +36,16 @@ class DescribeControl extends SimpleControl {
 
 	}
 
-	public DescribeControl(Speech examine, int examineDirection, Speech use,
+	public DescribeControl(Walker walker, Speech examine, int examineDirection, Speech use,
 			int useDirection) {
-		this(true, true);
+		this(walker, true, true);
 		addExamineSpeech(examine, examineDirection);
 		addUseSpeech(use, useDirection);
 	}
 
-	public DescribeControl(int examineIdx, int examineDirection, int useIdx,
+	public DescribeControl(Walker walker, int examineIdx, int examineDirection, int useIdx,
 			int useDirection) {
-		this(true, true);
+		this(walker, true, true);
 	}
 
 	@Override
