@@ -10,7 +10,7 @@ import hu.norbisquest.nagbase.game.App;
 import hu.norbisquest.nagbase.game.Settings;
 import hu.norbisquest.nagbase.game.command.Cmd;
 import hu.norbisquest.nagbase.game.command.Cmd.Look;
-import hu.norbisquest.nagbase.game.command.OneShotCommand;
+import hu.norbisquest.nagbase.game.command.TakeCommand;
 import hu.norbisquest.nagbase.game.target.HotSpot;
 import hu.norbisquest.nq1.client.NQ1Settings;
 import hu.norbisquest.nq1.client.data.bundle.Common;
@@ -21,7 +21,6 @@ import hu.norbisquest.nq1.client.factory.NQ1Ids;
 import hu.norbisquest.nq1.client.game.actors.Norbi;
 import hu.norbisquest.nq1.client.game.actors.Norbi.Role;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class S01Room extends NQ1Stage {
@@ -216,43 +215,40 @@ public class S01Room extends NQ1Stage {
 
 		@Override
 		public List<Command> onExamine(int x, int y) {
-			if (NQ1Settings.get().isWardrobeOpened()) {
-                List<Command> list = new ArrayList<>(Cmd.list(walkLabel(),
-                        Norbi.Cmd.turnLeft(),
-                        Norbi.say(N01.LETS_SEE),
-                        Norbi.Cmd.setRole(Role.SQUAT_LEFT)));
-				if (!App.getInventory().has(InventoryModel.Ids.SLEEVE)) {
-					list.addAll(Cmd.list(Norbi.sayAll(N01.SLEEVE_WITH_MONEY,
-							N01.NEED_THIS_NOW),
-							Cmd.playSfx(Common.INSTANCE.take_sfx(), false),
-							Norbi.Cmd.take(S01Room.this,
-									null, InventoryModel.Ids.SLEEVE)));
-				} else {
-					list.add(Norbi.say(N01.NOTHING_I_NEED));
-				}
-				list.add(Norbi.Cmd.restoreRole());
-				list.add(Norbi.Cmd.putTo("WARDROBE"));
-				return list;
+			if (!NQ1Settings.get().isWardrobeOpened()) {
+				return walkAndSay(N01.MY_BELONGINGS);
 			}
-			return walkAndSay(N01.MY_BELONGINGS);
+
+			Norbi hero = getNorbi();
+			var inventory = App.getInventory();
+			List<Command> inspect = inventory.has(InventoryModel.Ids.SLEEVE)
+					? Cmd.list(hero.sayLine(N01.NOTHING_I_NEED))
+					: Cmd.list(hero.sayLine(N01.SLEEVE_WITH_MONEY),
+							hero.sayLine(N01.NEED_THIS_NOW),
+							Cmd.playSfx(Common.INSTANCE.take_sfx(), false),
+							new TakeCommand(inventory.getFactory().createItem(InventoryModel.Ids.SLEEVE)));
+			return Cmd.list(walkLabel(),
+					Cmd.wrap(() -> hero.turnTo(Look.LEFT)),
+					hero.sayLine(N01.LETS_SEE),
+					Cmd.wrap(() -> hero.setRole(Role.SQUAT_LEFT)),
+					inspect,
+					Cmd.wrap(hero::restoreRole),
+					Cmd.wrap(() -> hero.putTo("WARDROBE")));
 		}
 
 		@Override
 		public List<Command> onUse(int x, int y) {
+			Norbi hero = getNorbi();
 			return Cmd.list(walkLabel(),
-					Norbi.Cmd.face(Norbi.GRAB_LEFT),
-					new OneShotCommand() {
-
-						@Override
-						public void start() {
-							NQ1Settings.get().toggleWardrobeDoor();
-						}
-					},
-					Cmd.setItemVisible(S01Room.this, Room.HotSpots.WARDROBE_DOOR,
-							!NQ1Settings.get().isWardrobeOpened()),
+					Cmd.wrap(() -> hero.changeAnimation(Norbi.GRAB_LEFT)),
+					Cmd.wrap(() -> {
+						NQ1Settings settings = NQ1Settings.get();
+						settings.toggleWardrobeDoor();
+						getStageItem(Room.HotSpots.WARDROBE_DOOR).setVisible(settings.isWardrobeOpened());
+					}),
 					Cmd.playSfx(Room.INSTANCE.wardrobe_sound(), false),
 					Cmd.pause(5),
-					Norbi.Cmd.face(Norbi.WALK_LEFT));
+					Cmd.wrap(() -> hero.changeAnimation(Norbi.WALK_LEFT)));
 		}
 
 		@Override

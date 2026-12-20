@@ -1,8 +1,28 @@
+// Room's foreground canvas contains Norbi's sprite with transparency around it.
+function norbiBounds(canvas) {
+  const { width, height } = canvas;
+  const { data } = canvas.getContext('2d').getImageData(0, 0, width, height);
+  let left = width;
+  let right = -1;
+  let top = height;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 3] < 128) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+    }
+  }
+  expect(right, 'Norbi is drawn').to.be.at.least(left);
+  return { centerX: (left + right) / (2 * width), top: top / height };
+}
+
 describe('Room wardrobe', () => {
-  it('collects the piggy bank before inventory opens and plays the correct dialogue', () => {
+  it('picks up the piggy bank, stands up, and walks away', () => {
     cy.visit('/nq1.html?id=Room');
 
     const roomCanvas = '#nag_event0';
+    const foreground = '#fg';
     const wardrobeDoor = '#wd_door';
     const inventory = '.inventoryDialog';
     const introEnd = 'Össze kéne kaparnom kétezret a tagságira.';
@@ -46,13 +66,24 @@ describe('Room wardrobe', () => {
     rememberCursor('examineCursor');
     clickRoom(0.54, 0.70);
     subtitle(pickupEnd).should('be.visible');
+    let squatTop;
+    cy.get(foreground).then(([$canvas]) => {
+      squatTop = norbiBounds($canvas).top;
+    });
     subtitle(pickupEnd).should('not.exist');
     waitForCursor('@examineCursor');
+    let standingX;
+    cy.get(foreground).should(([$canvas]) => {
+      const { top } = norbiBounds($canvas);
+      expect(top, 'standing sprite reaches higher than the squat').to.be.lessThan(squatTop - 0.04);
+    }).then(([$canvas]) => {
+      standingX = norbiBounds($canvas).centerX;
+    });
 
     cy.get('[aria-label="Open inventory"]').click();
     cy.get(`${inventory} .buttons .gwt-PushButton`).first().click();
     waitForCursor('@examineCursor');
-    cy.get(`${inventory} .itemsPanel img`).should('have.length', 1).and('be.visible').click();
+    cy.get(`${inventory} [data-item-id="SLEEVE"]`).should('have.length', 1).and('be.visible').click();
     subtitle('Ebben tartom a spórolt pénzem.').should('be.visible');
     subtitle('Csak tudnám hol van.').should('be.visible');
     subtitle('Csak tudnám hol van.').should('not.exist');
@@ -62,6 +93,10 @@ describe('Room wardrobe', () => {
     cy.get(inventory).should('not.exist');
     clickRoom(0.25, 0.49);
     subtitle('A tévém.').should('be.visible');
+    cy.get(foreground).should(([$canvas]) => {
+      expect(norbiBounds($canvas).centerX, 'Norbi moved left toward the TV')
+        .to.be.lessThan(standingX - 0.15);
+    });
   });
 
   it('uses the key on the piggy bank while inventory stays open', () => {

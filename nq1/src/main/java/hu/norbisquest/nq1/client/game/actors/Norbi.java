@@ -228,7 +228,7 @@ public class Norbi extends Hero {
         return super.getTalkDirection();
     }
 
-	private void setRole(Role role) {
+	public void setRole(Role role) {
 		prevRole = this.role;
 		prevWalkId = getCurrentAnimationId();
 		this.role = role;
@@ -264,7 +264,7 @@ public class Norbi extends Hero {
 		updatePosition();
 	}
 
-	private void restoreRole() {
+	public void restoreRole() {
 		if (prevRole == Role.None) {
 			return;
 		}
