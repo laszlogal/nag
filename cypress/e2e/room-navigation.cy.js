@@ -9,6 +9,19 @@ function clickStage(x, y, button = 'left') {
   });
 }
 
+function expectNorbiAt(x, y, width, height, description) {
+  cy.get('#fg').should('be.visible').should(([$canvas]) => {
+    // Sample the actor layer just above the walk point's baseline.
+    const scaleX = $canvas.width / 640;
+    const scaleY = $canvas.height / 400;
+    const { data } = $canvas.getContext('2d').getImageData(
+      Math.round(x * scaleX), Math.round(y * scaleY),
+      Math.round(width * scaleX), Math.round(height * scaleY),
+    );
+    expect(data.some((value, index) => index % 4 === 3 && value >= 128), description).to.be.true;
+  });
+}
+
 describe('Room navigation', () => {
   it('returns from Corridor through the doorway without replaying the intro', () => {
     const intro = [
@@ -29,8 +42,9 @@ describe('Room navigation', () => {
     // Click through the doorway onto the G2–Corridor section of Room's walk graph.
     clickStage(536, 263);
     cy.get('#tvLayer').should('not.exist');
-    cy.get('#fg').should('be.visible');
     cy.get('@useCursor').then((cursor) => cy.get('body').should('have.css', 'cursor', cursor));
+    // Norbi walks from ROOM (340, 298) to S (310, 298) on entry.
+    expectNorbiAt(285, 290, 28, 8, 'Norbi walks in from the Room passage');
 
     cy.document().then((doc) => {
       observer = new doc.defaultView.MutationObserver(() => {
@@ -44,16 +58,7 @@ describe('Room navigation', () => {
     // Walk into the Room passage at the end of Corridor.
     clickStage(339, 294);
     cy.get('#tvLayer').should('exist');
-    cy.get('#fg').should(([$canvas]) => {
-      // Check for Norbi's feet at the doorway baseline on the transparent actor layer.
-      const { width, height } = $canvas;
-      const { data } = $canvas.getContext('2d').getImageData(
-        Math.round(width * 490 / 640), Math.round(height * 255 / 400),
-        Math.round(width * 45 / 640), Math.round(height * 17 / 400),
-      );
-      expect(data.some((value, index) => index % 4 === 3 && value >= 128),
-        'Norbi is drawn at the Room doorway').to.be.true;
-    });
+    expectNorbiAt(490, 255, 45, 17, 'Norbi is drawn at the Room doorway');
 
     cy.get('@useCursor').then((cursor) => cy.get('body').should('have.css', 'cursor', cursor));
     clickStage(160, 196, 'right');

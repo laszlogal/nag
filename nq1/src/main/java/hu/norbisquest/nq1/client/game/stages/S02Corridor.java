@@ -1,9 +1,11 @@
 package hu.norbisquest.nq1.client.game.stages;
 
+import hu.norbisquest.nagbase.common.engine.ScreenId;
 import hu.norbisquest.nagbase.common.game.StageFactory;
 import hu.norbisquest.nagbase.game.command.Cmd;
 import hu.norbisquest.nagbase.game.command.Cmd.Look;
 import hu.norbisquest.nagbase.game.target.HotSpot;
+import hu.norbisquest.nagbase.game.walk.WalkPoint;
 import hu.norbisquest.nq1.client.data.bundle.Corridor;
 import hu.norbisquest.nq1.client.data.speech.N02;
 import hu.norbisquest.nq1.client.factory.NQ1Ids;
@@ -17,20 +19,20 @@ public class S02Corridor extends NQ1Stage {
 
 	@Override
 	protected void onStageReady(boolean isFirst) {
+		Norbi hero = getNorbi();
+		ScreenId referrer = getReferer();
 		walkOnFloor();
-		if (getReferer() == NQ1Ids.Room) {
-			Norbi.get().putTo("ROOM");
-			addCommand(Norbi.walk(getGraph().getVertex("S")));
-			addCommand(Norbi.Cmd.turnLeft());
-		} else
-
-		if (getReferer() == NQ1Ids.HouseFront) {
-			Norbi.get().putTo("DOOR");
-			addCommand(Norbi.Cmd.turnFront());
-
+		if (referrer == NQ1Ids.Room) {
+			hero.putTo("ROOM");
+			WalkPoint arrival = getGraph().getVertex("S");
+			addCommand(Cmd.walk(hero, (int) arrival.getX(), (int) arrival.getY()));
+			addCommand(Cmd.wrap(() -> hero.turnTo(Look.LEFT)));
+		} else if (referrer == NQ1Ids.HouseFront) {
+			hero.putTo("DOOR");
+			addCommand(Cmd.wrap(() -> hero.turnTo(Look.FRONT)));
 		} else {
-			Norbi.get().putTo("C");
-			addCommand(Norbi.Cmd.turnRight());
+			hero.putTo("C");
+			addCommand(Cmd.wrap(() -> hero.turnTo(Look.RIGHT)));
 		}
 	}
 
