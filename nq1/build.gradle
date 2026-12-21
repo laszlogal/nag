@@ -125,6 +125,7 @@ def verifyAssets = tasks.register('verifyAssets') {
 }
 
 dependencies {
+    implementation project(':nq1-rules')
     implementation project(':nqcommon')
     implementation 'org.gwtproject:gwt-user:2.13.1'
     implementation project(':nag')
@@ -143,6 +144,7 @@ gwt {
     extraSourceDirs = files(
         rootProject.file('nag/src/main/java'),
         rootProject.file('nqcommon/src/main/java'),
+        project(':nq1-rules').layout.projectDirectory.dir('src/main/java'),
         generatedSassDir
     )
     if (dialogueTestModule.isPresent()) {
