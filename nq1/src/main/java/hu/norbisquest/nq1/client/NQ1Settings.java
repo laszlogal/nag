@@ -145,16 +145,12 @@ public class NQ1Settings extends Settings {
 
 	}
 
-	private boolean isSleeveExamined() {
+	public boolean isSleeveExamined() {
 		return sleeveExamined;
 	}
 
 	public void setSleeveExamined(boolean sleeveExamined) {
 		this.sleeveExamined = sleeveExamined;
-	}
-
-	public boolean isKeyFoundInDrawer() {
-		return isSleeveExamined() && !App.getInventory().has(InventoryModel.Ids.SLEEVE_KEY);
 	}
 
 	public boolean hasTicket() {

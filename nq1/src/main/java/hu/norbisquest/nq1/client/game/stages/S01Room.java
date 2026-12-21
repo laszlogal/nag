@@ -21,6 +21,7 @@ import hu.norbisquest.nq1.client.data.speech.N01;
 import hu.norbisquest.nq1.client.factory.NQ1Ids;
 import hu.norbisquest.nq1.client.game.actors.Norbi;
 import hu.norbisquest.nq1.client.game.actors.Norbi.Role;
+import hu.norbisquest.nq1.client.game.interaction.DrawerInteraction;
 import hu.norbisquest.nq1.client.game.interaction.WardrobeInteraction;
 
 import java.util.ArrayList;
@@ -135,36 +136,49 @@ public class S01Room extends NQ1Stage {
 
 		DeskControl() {
 			setLabel("E");
-			setLook(Look.FRONT);
-		}
-
-		List<Command> openDrawer(boolean open) {
-			Norbi hero = getNorbi();
-			return Cmd.asList(
-					Cmd.wrap(() -> hero.changeAnimation(Norbi.GRAB_FRONT)),
-					Cmd.playSfx(Room.INSTANCE.drawer_sound(), false),
-					Cmd.pause(5),
-					Cmd.setItemVisible(S01Room.this, Room.HotSpots.DRAWER, open),
-					Cmd.wrap(() -> hero.turnTo(Look.FRONT)));
 		}
 
 		@Override
 		public List<Command> onExamine(int x, int y) {
-			return walkAndSay(N01.DESK);
+			return commandsFor(DrawerInteraction.examineDesk());
 		}
 
 		@Override
 		public List<Command> onUse(int x, int y) {
-			if (getStageItem(Room.HotSpots.DRAWER).isVisible()) {
-				return walkAndSay(N01.NOTHING_FROM_HERE);
+			return commandsFor(DrawerInteraction.useDesk(getStageItem(Room.HotSpots.DRAWER).isVisible()));
+		}
+
+		protected List<Command> commandsFor(List<DrawerInteraction.Step> steps) {
+			Norbi hero = getNorbi();
+			List<Command> commands = new ArrayList<>(steps.size());
+			for (DrawerInteraction.Step step : steps) {
+				commands.add(switch (step) {
+					case WALK_TO_DESK -> walkLabel();
+					case FACE_FRONT -> Cmd.wrap(() -> hero.turnTo(Look.FRONT));
+					case DESCRIBE_DESK -> hero.sayLine(N01.DESK);
+					case SAY_NOTHING_FROM_DESK -> hero.sayLine(N01.NOTHING_FROM_HERE);
+					case REACH_FOR_DRAWER -> Cmd.wrap(() -> hero.changeAnimation(Norbi.GRAB_FRONT));
+					case PLAY_DRAWER_SOUND -> Cmd.playSfx(Room.INSTANCE.drawer_sound(), false);
+					case WAIT_FOR_DRAWER -> Cmd.pause(5);
+					case SHOW_DRAWER, HIDE_DRAWER -> Cmd.setItemVisible(S01Room.this,
+							Room.HotSpots.DRAWER, step == DrawerInteraction.Step.SHOW_DRAWER);
+					case SAY_WHATS_IN_DRAWER -> hero.sayLine(N01.WHATS_IN_DRAWER);
+					case SAY_DRAWER_HAS_CLUTTER -> hero.sayLine(N01.EVERYTHING_I_DONT_NEED);
+					case IDENTIFY_PIGGY_BANK_KEY -> hero.sayLine(N01.KEY_FOR_SLEEVE);
+					case SAY_TAKE_KEY -> hero.sayLine(N01.TAKE_IT);
+					case TAKE_KEY -> new TakeCommand(
+							App.getInventory().getFactory().createItem(InventoryModel.Ids.SLEEVE_KEY));
+					case PLAY_PICKUP_SOUND -> Cmd.playSfx(Common.INSTANCE.take_sfx(), false);
+					case WAIT_FOR_PICKUP -> Cmd.pause(10);
+					case RESET_INTERACTION_MODE -> Cmd.resetMode();
+					case RESTORE_FRONT_POSE -> Cmd.wrap(() -> hero.changeAnimation(Norbi.WALK_FRONT));
+				});
 			}
-
-			return Cmd.list(walkLabel(), openDrawer(true));
-
+			return commands;
 		}
 
 		@Override
-		public List<Command> onInventory(hu.norbisquest.nagbase.game.target.HotSpot.Id id) {
+		public List<Command> onInventory(HotSpot.Id id) {
 			return null;
 		}
 	}
@@ -172,32 +186,14 @@ public class S01Room extends NQ1Stage {
 	private class DrawerControl extends DeskControl {
 		@Override
 		public List<Command> onExamine(int x, int y) {
-			Norbi hero = getNorbi();
-			List<Command> list = Cmd.list(walkLabel(),
-					Cmd.wrap(() -> hero.turnTo(Look.FRONT)),
-					hero.sayLine(N01.WHATS_IN_DRAWER));
-
-			if (NQ1Settings.get().isKeyFoundInDrawer()) {
-				list.addAll(Cmd.asList(hero.sayLine(N01.KEY_FOR_SLEEVE),
-						hero.sayLine(N01.TAKE_IT),
-						new TakeCommand(App.getInventory().getFactory().createItem(InventoryModel.Ids.SLEEVE_KEY)),
-						Cmd.wrap(() -> hero.changeAnimation(Norbi.GRAB_FRONT)),
-						Cmd.playSfx(Common.INSTANCE.take_sfx(), false),
-						Cmd.pause(10),
-						Cmd.resetMode(),
-						Cmd.wrap(() -> hero.changeAnimation(Norbi.WALK_FRONT))));
-			} else {
-				list.add(hero.sayLine(N01.EVERYTHING_I_DONT_NEED));
-			}
-			return list;
+			return commandsFor(DrawerInteraction.examineDrawer(NQ1Settings.get().isSleeveExamined(),
+					App.getInventory().has(InventoryModel.Ids.SLEEVE_KEY)));
 		}
 
 		@Override
 		public List<Command> onUse(int x, int y) {
-			return Cmd.list(walkLabel(), openDrawer(false));
-
+			return commandsFor(DrawerInteraction.useDrawer());
 		}
-
 	}
 
 	public S01Room(StageFactory factory) {
