@@ -3,8 +3,6 @@ package hu.norbisquest.nq1.client.factory;
 import hu.norbisquest.nagbase.common.engine.Command;
 import hu.norbisquest.nagbase.game.App;
 import hu.norbisquest.nagbase.game.command.Cmd;
-import hu.norbisquest.nagbase.game.command.OneShotCommand;
-import hu.norbisquest.nagbase.game.command.TakeCommand;
 import hu.norbisquest.nagbase.game.target.HotSpot;
 import hu.norbisquest.nagbase.game.target.HotSpot.Id;
 import hu.norbisquest.nagbase.game.target.InventoryItem;
@@ -16,6 +14,7 @@ import hu.norbisquest.nq1.client.data.model.InventoryModel;
 import hu.norbisquest.nq1.client.data.model.InventoryModel.Ids;
 import hu.norbisquest.nq1.client.data.speech.INV;
 import hu.norbisquest.nq1.client.game.actors.Norbi;
+import hu.norbisquest.nq1.client.game.interaction.PiggyBankInteraction;
 import hu.norbisquest.nqcommon.client.control.ItemControl;
 
 import java.util.ArrayList;
@@ -30,53 +29,39 @@ public final class InventoryFactory implements ItemFactory {
 
 	private static InventoryItem createSleeve() {
 		final class SleeveOpenControl extends ItemControl {
-			private static final int SAFE_MONEY = 1900;
-
 			@Override
 			public List<Command> onExamine(int x, int y) {
-				if (NQ1Settings.get().isSleeveOpened()) {
-					return sayAll(INV.THERE_WAS_MY_MONEY);
-				}
-
-                List<Command> list = new ArrayList<>(sayAll(INV.MY_SLEEVE, INV.NO_CRASH_BUT_KEY));
-				if (!App.getInventory().has(Ids.SLEEVE_KEY)) {
-					list.add(say(INV.WONDER_WHERE_IT_IS));
-					list.add(new OneShotCommand() {
-
-						@Override
-						public void start() {
-							NQ1Settings.get().setSleeveExamined(true);
-						}
-					});
-				}
-
-				return list;
-
+				NQ1Settings settings = NQ1Settings.get();
+				return switch (PiggyBankInteraction.examine(settings.isSleeveOpened(),
+						App.getInventory().has(Ids.SLEEVE_KEY))) {
+					case EMPTY -> sayAll(INV.THERE_WAS_MY_MONEY);
+					case LOCKED_WITH_KEY -> sayAll(INV.MY_SLEEVE, INV.NO_CRASH_BUT_KEY);
+					case LOCKED_WITHOUT_KEY -> Cmd.list(
+							sayAll(INV.MY_SLEEVE, INV.NO_CRASH_BUT_KEY, INV.WONDER_WHERE_IT_IS),
+							Cmd.wrap(() -> settings.setSleeveExamined(true)));
+				};
 			}
 
 			@Override
 			public List<Command> onInventory(HotSpot.Id id) {
-				if (NQ1Settings.get().isSleeveOpened()) {
-					return sayAll(INV.ALREADY_OPEN);
-				}
-
-				if (id == InventoryModel.Ids.SLEEVE_KEY) {
-					return Cmd.list(
+				NQ1Settings settings = NQ1Settings.get();
+				boolean isKey = id == Ids.SLEEVE_KEY;
+				return switch (PiggyBankInteraction.useItem(settings.isSleeveOpened(), isKey)) {
+					case WRONG_ITEM -> null;
+					case ALREADY_OPEN -> sayAll(INV.ALREADY_OPEN);
+					case OPENED -> Cmd.list(
 							sayAll(INV.OPEN_SESAMI, INV.ONLY_1900HUF, INV.HUNDRED_NEEDED),
-							new TakeCommand(createMoney()),
-							Cmd.resetMode(),
-							new OneShotCommand() {
-
-								@Override
-								public void start() {
-									NQ1Settings.get().setMoney(SAFE_MONEY);
-									NQ1Settings.get().setSleeveOpened(true);
-
+							Cmd.wrap(() -> {
+								// Recheck after dialogue in case another queued interaction opened it.
+								var result = PiggyBankInteraction.useItem(settings.isSleeveOpened(), isKey);
+								if (result.getForintsAwarded() > 0) {
+									settings.setSleeveOpened(result.isOpened());
+									settings.setMoney(result.getForintsAwarded());
+									App.getInventory().put(createMoney());
 								}
-							});
-				}
-				return null;
-
+							}),
+							Cmd.resetMode());
+				};
 			}
 		}
 
