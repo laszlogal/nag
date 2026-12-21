@@ -106,6 +106,31 @@ The destination must already exist and must be dedicated to this web application
 Deployment copies files in place and deliberately does not delete unrelated or
 older files from the destination.
 
+## Native Android Room prototype
+
+Use the private game assets described above, JDK 17 or later, and Android SDK
+Platform 37.0 with Build Tools 36.0.0. Set `ANDROID_HOME` to the SDK location
+or set `sdk.dir` in `local.properties`.
+
+Open the repository root in Android Studio and sync Gradle. The existing
+`nq1-android` app module is included automatically when an SDK is configured.
+Select **Norbi Room** in the run configuration menu and run it on an emulator
+or connected device. The launcher activity is `RoomActivity`.
+
+The same build and test are available from the terminal:
+
+```shell
+./gradlew :nq1-android:assembleDebug
+./gradlew :nq1-android:connectedDebugAndroidTest
+```
+
+Use `-Pnq1Android=false` to exclude the Android module on a machine that has an SDK.
+
+The debug APK is under `nq1-android/build/outputs/apk/debug/`. The second
+command requires a running emulator or connected device (API 31 or later).
+In Room, select **Use** and tap the wardrobe to open it. Select **Examine**
+and tap it again to collect the piggy bank.
+
 ## Cypress browser tests
 
 Use Node.js 22, 24, or 26+ and run `npm ci` to install the pinned Cypress

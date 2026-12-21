@@ -1,5 +1,9 @@
 pluginManagement {
     includeBuild('nag-resource-plugin')
+    repositories {
+        google()
+        gradlePluginPortal()
+    }
 }
 
 rootProject.name = 'Norbi Adventure Games'
@@ -8,3 +12,20 @@ include 'nag'
 include 'nqcommon'
 include 'nq1'
 include 'nq1-rules'
+
+def localSdk = new Properties()
+def localPropertiesFile = file('local.properties')
+if (localPropertiesFile.isFile()) {
+    localPropertiesFile.withInputStream { localSdk.load(it) }
+}
+
+def hasAndroidSdk = [localSdk.getProperty('sdk.dir'),
+                     providers.environmentVariable('ANDROID_HOME').orNull,
+                     providers.environmentVariable('ANDROID_SDK_ROOT').orNull].any {
+    it && file(it).isDirectory()
+}
+
+if (providers.gradleProperty('nq1Android').map { it.isEmpty() || it.toBoolean() }
+        .getOrElse(hasAndroidSdk)) {
+    include 'nq1-android'
+}

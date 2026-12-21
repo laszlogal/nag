@@ -1,0 +1,9 @@
+<resources>
+    <item type="id" name="use" />
+    <item type="id" name="examine" />
+    <item type="id" name="mode" />
+    <item type="id" name="wardrobe" />
+    <item type="id" name="dialogue" />
+    <item type="id" name="inventory" />
+    <item type="id" name="piggy_bank" />
+</resources>

@@ -1,0 +1,69 @@
+plugins {
+    id 'com.android.application' version '9.4.0'
+}
+
+repositories {
+    google()
+}
+
+def gameAssets = providers.gradleProperty('nq1AssetsDirectory')
+        .map { rootProject.file(it) }
+        .getOrElse(rootProject.file('nq1/src/main/java/hu/norbisquest/nq1/resources'))
+def roomImages = [
+        'images/stages/S01_room.png',
+        'images/items/szekrenyajto.png',
+        'images/items/inventory/malacpersely.png'
+]
+
+abstract class StageRoomAssets extends Sync {
+    @OutputDirectory
+    abstract DirectoryProperty getAssetDirectory()
+}
+
+def stageRoomAssets = tasks.register('stageRoomAssets', StageRoomAssets) {
+    from(gameAssets) {
+        include roomImages
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    assetDirectory.set(layout.buildDirectory.dir('generated/room-assets'))
+    into(assetDirectory)
+    doFirst {
+        roomImages.each { path ->
+            if (!new File(gameAssets, path).isFile()) {
+                throw new GradleException("Missing Room asset: ${path}. Run ./gradlew :nq1:fetchAssets.")
+            }
+        }
+    }
+}
+
+android {
+    namespace 'hu.norbisquest.nq1.android'
+    compileSdk {
+        version = release(37)
+    }
+
+    defaultConfig {
+        applicationId 'hu.norbisquest.nq1.android'
+        minSdk 31
+        targetSdk 37
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(stageRoomAssets) { it.assetDirectory }
+    }
+}
+
+dependencies {
+    implementation project(':nq1-rules')
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
+}
