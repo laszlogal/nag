@@ -3,7 +3,11 @@
     <item type="id" name="examine" />
     <item type="id" name="mode" />
     <item type="id" name="wardrobe" />
+    <item type="id" name="desk" />
+    <item type="id" name="drawer" />
     <item type="id" name="dialogue" />
     <item type="id" name="inventory" />
     <item type="id" name="piggy_bank" />
+    <item type="id" name="piggy_bank_key" />
+    <item type="id" name="money" />
 </resources>

@@ -12,7 +12,9 @@ def gameAssets = providers.gradleProperty('nq1AssetsDirectory')
 def roomImages = [
         'images/stages/S01_room.png',
         'images/items/szekrenyajto.png',
-        'images/items/inventory/malacpersely.png'
+        'images/items/01_fiok1.png',
+        'images/items/inventory/malacpersely.png',
+        'images/items/inventory/kulcs.png'
 ]
 
 abstract class StageRoomAssets extends Sync {

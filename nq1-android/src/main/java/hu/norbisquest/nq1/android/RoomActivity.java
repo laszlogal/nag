@@ -6,18 +6,20 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.RectF;
+import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
+import hu.norbisquest.nq1.client.game.interaction.DrawerInteraction;
+import hu.norbisquest.nq1.client.game.interaction.PiggyBankInteraction;
 import hu.norbisquest.nq1.client.game.interaction.WardrobeInteraction;
 
 import java.io.IOException;
@@ -26,8 +28,17 @@ import java.io.InputStream;
 public final class RoomActivity extends Activity {
     private boolean wardrobeOpen;
     private boolean hasPiggyBank;
+    private boolean drawerOpen;
+    private boolean piggyBankExamined;
+    private boolean hasKey;
+    private boolean piggyBankOpen;
+    private boolean keySelected;
+    private int forints;
     private RoomView room;
-    private LinearLayout inventory;
+    private RadioGroup mode;
+    private Button piggyBank;
+    private Button key;
+    private TextView money;
     private TextView inventoryLabel;
     private TextView dialogue;
 
@@ -37,6 +48,12 @@ public final class RoomActivity extends Activity {
         if (state != null) {
             wardrobeOpen = state.getBoolean("wardrobeOpen");
             hasPiggyBank = state.getBoolean("hasPiggyBank");
+            drawerOpen = state.getBoolean("drawerOpen");
+            piggyBankExamined = state.getBoolean("piggyBankExamined");
+            hasKey = state.getBoolean("hasKey");
+            piggyBankOpen = state.getBoolean("piggyBankOpen");
+            keySelected = state.getBoolean("keySelected");
+            forints = state.getInt("forints");
         }
 
         LinearLayout content = new LinearLayout(this);
@@ -49,7 +66,7 @@ public final class RoomActivity extends Activity {
         });
         setContentView(content);
 
-        RadioGroup mode = new RadioGroup(this);
+        mode = new RadioGroup(this);
         mode.setOrientation(RadioGroup.HORIZONTAL);
         mode.setGravity(Gravity.CENTER);
         RadioButton use = modeButton(R.id.use, "Use");
@@ -58,11 +75,16 @@ public final class RoomActivity extends Activity {
         mode.addView(examine);
         mode.check(state != null && state.getBoolean("examine") ? R.id.examine : R.id.use);
         mode.setId(R.id.mode);
+        mode.setOnCheckedChangeListener((group, checkedId) -> {
+            keySelected = false;
+            renderInventory();
+        });
         content.addView(mode);
 
         room = new RoomView(this);
-        room.wardrobe.setOnClickListener(view ->
-                interactWithWardrobe(mode.getCheckedRadioButtonId() == R.id.examine));
+        room.wardrobe.setOnClickListener(view -> interactWithWardrobe(isExamining()));
+        room.desk.setOnClickListener(view -> interactWithDrawer(false));
+        room.drawer.setOnClickListener(view -> interactWithDrawer(true));
         content.addView(room, new LinearLayout.LayoutParams(-1, 0, 1));
 
         dialogue = new TextView(this);
@@ -73,16 +95,48 @@ public final class RoomActivity extends Activity {
         content.addView(dialogue);
         dialogue.setText(state == null ? "" : state.getString("dialogue"));
 
-        inventory = new LinearLayout(this);
+        inventoryLabel = new TextView(this);
+        inventoryLabel.setId(R.id.inventory);
+        inventoryLabel.setGravity(Gravity.CENTER);
+        content.addView(inventoryLabel);
+
+        LinearLayout inventory = new LinearLayout(this);
         inventory.setOrientation(LinearLayout.HORIZONTAL);
         inventory.setGravity(Gravity.CENTER);
         inventory.setMinimumHeight(dp(48));
-        inventoryLabel = new TextView(this);
-        inventoryLabel.setId(R.id.inventory);
-        inventory.addView(inventoryLabel);
+        piggyBank = inventoryButton(R.id.piggy_bank, "Piggy bank", "malacpersely.png");
+        piggyBank.setOnClickListener(view -> interactWithPiggyBank());
+        inventory.addView(piggyBank);
+        key = inventoryButton(R.id.piggy_bank_key, "Key", "kulcs.png");
+        key.setOnClickListener(view -> {
+            mode.check(R.id.use);
+            keySelected = !keySelected;
+            dialogue.setText(keySelected ? "Tap the piggy bank to use the key." : "");
+            renderInventory();
+        });
+        inventory.addView(key);
+        money = new TextView(this);
+        money.setId(R.id.money);
+        money.setGravity(Gravity.CENTER);
+        content.addView(money);
         content.addView(inventory);
         renderInventory();
-        room.updateWardrobe();
+        room.updateHotspots();
+    }
+
+    private boolean isExamining() {
+        return mode.getCheckedRadioButtonId() == R.id.examine;
+    }
+
+    private Button inventoryButton(int id, String label, String image) {
+        Button button = new Button(this);
+        button.setId(id);
+        button.setText(label);
+        var icon = new BitmapDrawable(getResources(), loadBitmap(image));
+        icon.setBounds(0, 0, dp(24), dp(24));
+        button.setCompoundDrawablesRelative(icon, null, null, null);
+        button.setCompoundDrawablePadding(dp(6));
+        return button;
     }
 
     private RadioButton modeButton(int id, String label) {
@@ -111,19 +165,69 @@ public final class RoomActivity extends Activity {
                 default -> { }
             }
         }
-        room.updateWardrobe();
+        room.updateHotspots();
+        renderInventory();
+    }
+
+    private void interactWithDrawer(boolean tappedDrawer) {
+        var steps = tappedDrawer
+                ? (isExamining() ? DrawerInteraction.examineDrawer(piggyBankExamined, hasKey)
+                                 : DrawerInteraction.useDrawer())
+                : (isExamining() ? DrawerInteraction.examineDesk() : DrawerInteraction.useDesk(drawerOpen));
+        for (var step : steps) {
+            switch (step) {
+                case DESCRIBE_DESK -> dialogue.setText("My desk.");
+                case SAY_NOTHING_FROM_DESK -> dialogue.setText("I don’t need anything from the desk.");
+                case SHOW_DRAWER -> {
+                    drawerOpen = true;
+                    dialogue.setText("You opened the drawer.");
+                }
+                case HIDE_DRAWER -> {
+                    drawerOpen = false;
+                    dialogue.setText("You closed the drawer.");
+                }
+                case SAY_DRAWER_HAS_CLUTTER -> dialogue.setText("Just clutter in here.");
+                case TAKE_KEY -> {
+                    hasKey = true;
+                    dialogue.setText("I found the piggy bank key.");
+                }
+                case RESET_INTERACTION_MODE -> mode.check(R.id.use);
+                default -> { }
+            }
+        }
+        room.updateHotspots();
+        renderInventory();
+    }
+
+    private void interactWithPiggyBank() {
+        if (keySelected) {
+            var result = PiggyBankInteraction.useItem(piggyBankOpen, true);
+            piggyBankOpen = result.isOpened();
+            forints += result.getForintsAwarded();
+            keySelected = false;
+            dialogue.setText(result == PiggyBankInteraction.UseResult.OPENED
+                    ? "The piggy bank contained 1,900 forints." : "The piggy bank is already open.");
+        } else if (isExamining()) {
+            switch (PiggyBankInteraction.examine(piggyBankOpen, hasKey)) {
+                case EMPTY -> dialogue.setText("That’s where I kept my money.");
+                case LOCKED_WITH_KEY -> dialogue.setText("The key should open it.");
+                case LOCKED_WITHOUT_KEY -> {
+                    piggyBankExamined = true;
+                    dialogue.setText("I wonder where the key is.");
+                }
+            }
+        } else {
+            dialogue.setText(piggyBankOpen ? "The piggy bank is already open." : "The piggy bank needs a key.");
+        }
         renderInventory();
     }
 
     private void renderInventory() {
         inventoryLabel.setText(hasPiggyBank ? "Inventory · Piggy bank ×1" : "Inventory · Empty");
-        if (hasPiggyBank && inventory.findViewById(R.id.piggy_bank) == null) {
-            ImageView icon = new ImageView(this);
-            icon.setId(R.id.piggy_bank);
-            icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            icon.setImageBitmap(loadBitmap("malacpersely.png"));
-            inventory.addView(icon, 0, new LinearLayout.LayoutParams(dp(36), dp(36)));
-        }
+        piggyBank.setVisibility(hasPiggyBank ? View.VISIBLE : View.GONE);
+        key.setVisibility(hasKey ? View.VISIBLE : View.GONE);
+        key.setText(keySelected ? "Key selected" : "Key");
+        money.setText(java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(forints) + " forints");
     }
 
     @Override
@@ -131,7 +235,13 @@ public final class RoomActivity extends Activity {
         super.onSaveInstanceState(state);
         state.putBoolean("wardrobeOpen", wardrobeOpen);
         state.putBoolean("hasPiggyBank", hasPiggyBank);
-        state.putBoolean("examine", ((RadioGroup) findViewById(R.id.mode)).getCheckedRadioButtonId() == R.id.examine);
+        state.putBoolean("drawerOpen", drawerOpen);
+        state.putBoolean("piggyBankExamined", piggyBankExamined);
+        state.putBoolean("hasKey", hasKey);
+        state.putBoolean("piggyBankOpen", piggyBankOpen);
+        state.putBoolean("keySelected", keySelected);
+        state.putInt("forints", forints);
+        state.putBoolean("examine", isExamining());
         state.putString("dialogue", dialogue.getText().toString());
     }
 
@@ -154,20 +264,32 @@ public final class RoomActivity extends Activity {
     private final class RoomView extends FrameLayout {
         private final Bitmap background = loadBitmap("S01_room.png");
         private final Bitmap openDoor = loadBitmap("szekrenyajto.png");
+        private final Bitmap openDrawer = loadBitmap("01_fiok1.png");
         private final RectF scene = new RectF();
         private final Button wardrobe;
+        private final Button desk;
+        private final Button drawer;
 
         RoomView(Context context) {
             super(context);
             setWillNotDraw(false);
-            wardrobe = new Button(context);
-            wardrobe.setId(R.id.wardrobe);
-            wardrobe.setBackground(null);
-            addView(wardrobe);
+            wardrobe = hotspot(R.id.wardrobe, "Wardrobe");
+            desk = hotspot(R.id.desk, "Desk");
+            drawer = hotspot(R.id.drawer, "Drawer, open");
         }
 
-        void updateWardrobe() {
+        private Button hotspot(int id, String description) {
+            Button button = new Button(getContext());
+            button.setId(id);
+            button.setContentDescription(description);
+            button.setBackground(null);
+            addView(button);
+            return button;
+        }
+
+        void updateHotspots() {
             wardrobe.setContentDescription(wardrobeOpen ? "Wardrobe, open" : "Wardrobe, closed");
+            drawer.setVisibility(drawerOpen ? View.VISIBLE : View.GONE);
             invalidate();
         }
 
@@ -179,18 +301,25 @@ public final class RoomActivity extends Activity {
             scene.set(x, y, x + 640 * scale, y + 400 * scale);
             wardrobe.layout(Math.round(x + 244 * scale), Math.round(y + 32 * scale),
                     Math.round(x + 387 * scale), Math.round(y + 326 * scale));
+            desk.layout(Math.round(x + 487 * scale), Math.round(y + 271 * scale),
+                    Math.round(x + 640 * scale), Math.round(y + 345 * scale));
+            drawer.layout(Math.round(x + 499 * scale), Math.round(y + 273 * scale),
+                    Math.round(x + 536 * scale), Math.round(y + 327 * scale));
         }
 
         @Override
         protected void onDraw(Canvas canvas) {
             canvas.drawBitmap(background, null, scene, null);
+            canvas.save();
+            canvas.translate(scene.left, scene.top);
+            canvas.scale(scene.width() / 640, scene.height() / 400);
             if (wardrobeOpen) {
-                canvas.save();
-                canvas.translate(scene.left, scene.top);
-                canvas.scale(scene.width() / 640, scene.height() / 400);
                 canvas.drawBitmap(openDoor, 249, 236, null);
-                canvas.restore();
             }
+            if (drawerOpen) {
+                canvas.drawBitmap(openDrawer, 499, 273, null);
+            }
+            canvas.restore();
         }
     }
 }

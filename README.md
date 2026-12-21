@@ -129,7 +129,10 @@ Use `-Pnq1Android=false` to exclude the Android module on a machine that has an 
 The debug APK is under `nq1-android/build/outputs/apk/debug/`. The second
 command requires a running emulator or connected device (API 31 or later).
 In Room, select **Use** and tap the wardrobe to open it. Select **Examine**
-and tap it again to collect the piggy bank.
+and tap it again to collect the piggy bank. While still in **Examine**, tap the
+piggy bank in inventory. Switch to **Use** and tap the desk to open the drawer,
+then switch to **Examine** and tap the open drawer to find the key. Tap the key
+in inventory and then tap the piggy bank to open it.
 
 ## Cypress browser tests
 
