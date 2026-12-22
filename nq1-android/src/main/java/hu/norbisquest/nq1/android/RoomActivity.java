@@ -1,16 +1,23 @@
 package hu.norbisquest.nq1.android;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PathMeasure;
 import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.animation.LinearInterpolator;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -20,14 +27,26 @@ import android.widget.TextView;
 
 import hu.norbisquest.nq1.client.game.interaction.DrawerInteraction;
 import hu.norbisquest.nq1.client.game.interaction.PiggyBankInteraction;
-import hu.norbisquest.nq1.client.game.interaction.WardrobeInteraction;
+import hu.norbisquest.nq1.client.game.interaction.RoomSession;
+import hu.norbisquest.nq1.client.game.interaction.RoomSession.WardrobeAction;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 
 public final class RoomActivity extends Activity {
-    private boolean wardrobeOpen;
-    private boolean hasPiggyBank;
+    // Foot positions use the original 640 × 400 Room walk coordinates.
+    private static final int CARPET_Y = 340;
+    private static final int DESK_APPROACH_X = 400;
+    private static final int WARDROBE_X = 350;
+    private static final int DESK_X = 532;
+    private static final int DESK_Y = 380;
+    private static final int WALK_FRAME_MS = 85;
+
+    private int norbiX = 280;
+    private int norbiY = CARPET_Y;
+    private ValueAnimator walk;
+    private RoomSession roomSession;
     private boolean drawerOpen;
     private boolean piggyBankExamined;
     private boolean hasKey;
@@ -45,15 +64,17 @@ public final class RoomActivity extends Activity {
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
+        roomSession = new RoomSession(state != null && state.getBoolean("wardrobeOpen"),
+                state != null && state.getBoolean("hasPiggyBank"));
         if (state != null) {
-            wardrobeOpen = state.getBoolean("wardrobeOpen");
-            hasPiggyBank = state.getBoolean("hasPiggyBank");
             drawerOpen = state.getBoolean("drawerOpen");
             piggyBankExamined = state.getBoolean("piggyBankExamined");
             hasKey = state.getBoolean("hasKey");
             piggyBankOpen = state.getBoolean("piggyBankOpen");
             keySelected = state.getBoolean("keySelected");
             forints = state.getInt("forints");
+            norbiX = state.getInt("norbiX", norbiX);
+            norbiY = state.getInt("norbiY", norbiY);
         }
 
         LinearLayout content = new LinearLayout(this);
@@ -109,6 +130,9 @@ public final class RoomActivity extends Activity {
         inventory.addView(piggyBank);
         key = inventoryButton(R.id.piggy_bank_key, "Key", "kulcs.png");
         key.setOnClickListener(view -> {
+            if (walk != null) {
+                return;
+            }
             mode.check(R.id.use);
             keySelected = !keySelected;
             dialogue.setText(keySelected ? "Tap the piggy bank to use the key." : "");
@@ -147,24 +171,40 @@ public final class RoomActivity extends Activity {
     }
 
     private void interactWithWardrobe(boolean examine) {
-        var steps = examine ? WardrobeInteraction.examine(wardrobeOpen, hasPiggyBank)
-                : WardrobeInteraction.use();
-        for (var step : steps) {
+        WardrobeAction action = roomSession.beginWardrobeAction(examine);
+        if (action == null) {
+            return;
+        }
+        if (walk != null) {
+            // A desk or drawer walk is already in progress.
+            roomSession.finishWardrobeAction(action);
+            return;
+        }
+        walkThen(WARDROBE_X, CARPET_Y, () -> applyWardrobeSteps(action));
+    }
+
+    private void applyWardrobeSteps(WardrobeAction action) {
+        roomSession.arriveAtWardrobe(action);
+        for (var step : action.stepsAfterWalk()) {
             switch (step) {
                 case TOGGLE_DOOR -> {
-                    wardrobeOpen = !wardrobeOpen;
-                    dialogue.setText(wardrobeOpen ? "You opened the wardrobe." : "You closed the wardrobe.");
+                    if (roomSession.applyWardrobeEffect(action, step)) {
+                        dialogue.setText(roomSession.isWardrobeOpen()
+                                ? "You opened the wardrobe." : "You closed the wardrobe.");
+                    }
                 }
                 case DESCRIBE_BELONGINGS -> dialogue.setText("My belongings are in there.");
                 case SAY_NOTHING_NEEDED -> dialogue.setText("Nothing else I need.");
                 case TAKE_PIGGY_BANK -> {
-                    hasPiggyBank = true;
-                    dialogue.setText("I’ll take the piggy bank.");
+                    if (roomSession.applyWardrobeEffect(action, step)) {
+                        dialogue.setText("I’ll take the piggy bank.");
+                    }
                 }
-                // The prototype presents state changes immediately.
+                // Walking has completed. Poses and sound do not change the puzzle state.
                 default -> { }
             }
         }
+        roomSession.finishWardrobeAction(action);
         room.updateHotspots();
         renderInventory();
     }
@@ -174,6 +214,10 @@ public final class RoomActivity extends Activity {
                 ? (isExamining() ? DrawerInteraction.examineDrawer(piggyBankExamined, hasKey)
                                  : DrawerInteraction.useDrawer())
                 : (isExamining() ? DrawerInteraction.examineDesk() : DrawerInteraction.useDesk(drawerOpen));
+        walkThen(DESK_X, DESK_Y, () -> applyDrawerSteps(steps));
+    }
+
+    private void applyDrawerSteps(List<DrawerInteraction.Step> steps) {
         for (var step : steps) {
             switch (step) {
                 case DESCRIBE_DESK -> dialogue.setText("My desk.");
@@ -200,6 +244,9 @@ public final class RoomActivity extends Activity {
     }
 
     private void interactWithPiggyBank() {
+        if (walk != null) {
+            return;
+        }
         if (keySelected) {
             var result = PiggyBankInteraction.useItem(piggyBankOpen, true);
             piggyBankOpen = result.isOpened();
@@ -222,9 +269,58 @@ public final class RoomActivity extends Activity {
         renderInventory();
     }
 
+    private void walkThen(int targetX, int targetY, Runnable onArrival) {
+        if (walk != null) {
+            return;
+        }
+        if (norbiX == targetX && norbiY == targetY) {
+            onArrival.run();
+            return;
+        }
+
+        Path route = new Path();
+        route.moveTo(norbiX, norbiY);
+        if (norbiY != CARPET_Y || targetY != CARPET_Y) {
+            route.lineTo(DESK_APPROACH_X, CARPET_Y);
+        }
+        route.lineTo(targetX, targetY);
+        var path = new PathMeasure(route, false);
+        float distance = path.getLength();
+        float[] position = new float[2];
+        float[] direction = new float[2];
+        ValueAnimator animation = ValueAnimator.ofFloat(0, distance);
+        animation.setDuration(Math.max(350, Math.round(distance * 5)));
+        animation.setInterpolator(new LinearInterpolator());
+        animation.addUpdateListener(frame -> {
+            path.getPosTan((float) frame.getAnimatedValue(), position, direction);
+            room.drawNorbiAt(position[0], position[1], direction[0] < 0,
+                    (int) (frame.getCurrentPlayTime() / WALK_FRAME_MS));
+        });
+        animation.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator ended) {
+                norbiX = targetX;
+                norbiY = targetY;
+                room.drawNorbiAt(norbiX, norbiY, false, -1);
+                walk = null;
+                onArrival.run();
+                setModeEnabled(true);
+            }
+        });
+        walk = animation;
+        setModeEnabled(false);
+        dialogue.setText("Norbi is walking…");
+        animation.start();
+    }
+
+    private void setModeEnabled(boolean enabled) {
+        findViewById(R.id.use).setEnabled(enabled);
+        findViewById(R.id.examine).setEnabled(enabled);
+    }
+
     private void renderInventory() {
-        inventoryLabel.setText(hasPiggyBank ? "Inventory · Piggy bank ×1" : "Inventory · Empty");
-        piggyBank.setVisibility(hasPiggyBank ? View.VISIBLE : View.GONE);
+        inventoryLabel.setText(roomSession.hasPiggyBank() ? "Inventory · Piggy bank ×1" : "Inventory · Empty");
+        piggyBank.setVisibility(roomSession.hasPiggyBank() ? View.VISIBLE : View.GONE);
         key.setVisibility(hasKey ? View.VISIBLE : View.GONE);
         key.setText(keySelected ? "Key selected" : "Key");
         money.setText(java.text.NumberFormat.getIntegerInstance(java.util.Locale.US).format(forints) + " forints");
@@ -233,8 +329,8 @@ public final class RoomActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
-        state.putBoolean("wardrobeOpen", wardrobeOpen);
-        state.putBoolean("hasPiggyBank", hasPiggyBank);
+        state.putBoolean("wardrobeOpen", roomSession.isWardrobeOpen());
+        state.putBoolean("hasPiggyBank", roomSession.hasPiggyBank());
         state.putBoolean("drawerOpen", drawerOpen);
         state.putBoolean("piggyBankExamined", piggyBankExamined);
         state.putBoolean("hasKey", hasKey);
@@ -242,7 +338,21 @@ public final class RoomActivity extends Activity {
         state.putBoolean("keySelected", keySelected);
         state.putInt("forints", forints);
         state.putBoolean("examine", isExamining());
-        state.putString("dialogue", dialogue.getText().toString());
+        state.putString("dialogue", walk == null ? dialogue.getText().toString() : "");
+        state.putInt("norbiX", norbiX);
+        state.putInt("norbiY", norbiY);
+    }
+
+    @Override
+    protected void onDestroy() {
+        roomSession.cancelWardrobeAction();
+        if (walk != null) {
+            walk.removeAllListeners();
+            walk.removeAllUpdateListeners();
+            walk.cancel();
+            walk = null;
+        }
+        super.onDestroy();
     }
 
     private int dp(int value) {
@@ -265,7 +375,15 @@ public final class RoomActivity extends Activity {
         private final Bitmap background = loadBitmap("S01_room.png");
         private final Bitmap openDoor = loadBitmap("szekrenyajto.png");
         private final Bitmap openDrawer = loadBitmap("01_fiok1.png");
+        private final Bitmap idle = loadBitmap("norbi/1.png");
+        private final Bitmap[] walkRight = walkFrames(15);
+        private final Bitmap[] walkLeft = walkFrames(22);
+        private final Paint spritePaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        private final RectF spriteBounds = new RectF();
         private final RectF scene = new RectF();
+        private Bitmap norbi = idle;
+        private float footX = norbiX;
+        private float footY = norbiY;
         private final Button wardrobe;
         private final Button desk;
         private final Button drawer;
@@ -278,6 +396,22 @@ public final class RoomActivity extends Activity {
             drawer = hotspot(R.id.drawer, "Drawer, open");
         }
 
+        private Bitmap[] walkFrames(int first) {
+            Bitmap[] frames = new Bitmap[7];
+            for (int i = 0; i < frames.length; i++) {
+                frames[i] = loadBitmap("norbi/" + (first + i) + ".png");
+            }
+            return frames;
+        }
+
+        void drawNorbiAt(float x, float y, boolean left, int frame) {
+            footX = x;
+            footY = y;
+            Bitmap[] frames = left ? walkLeft : walkRight;
+            norbi = frame < 0 ? idle : frames[frame % frames.length];
+            invalidate();
+        }
+
         private Button hotspot(int id, String description) {
             Button button = new Button(getContext());
             button.setId(id);
@@ -288,7 +422,7 @@ public final class RoomActivity extends Activity {
         }
 
         void updateHotspots() {
-            wardrobe.setContentDescription(wardrobeOpen ? "Wardrobe, open" : "Wardrobe, closed");
+            wardrobe.setContentDescription(roomSession.isWardrobeOpen() ? "Wardrobe, open" : "Wardrobe, closed");
             drawer.setVisibility(drawerOpen ? View.VISIBLE : View.GONE);
             invalidate();
         }
@@ -313,12 +447,15 @@ public final class RoomActivity extends Activity {
             canvas.save();
             canvas.translate(scene.left, scene.top);
             canvas.scale(scene.width() / 640, scene.height() / 400);
-            if (wardrobeOpen) {
+            if (roomSession.isWardrobeOpen()) {
                 canvas.drawBitmap(openDoor, 249, 236, null);
             }
             if (drawerOpen) {
                 canvas.drawBitmap(openDrawer, 499, 273, null);
             }
+            float halfWidth = norbi.getWidth() / 2f;
+            spriteBounds.set(footX - halfWidth, footY - norbi.getHeight(), footX + halfWidth, footY);
+            canvas.drawBitmap(norbi, null, spriteBounds, spritePaint);
             canvas.restore();
         }
     }

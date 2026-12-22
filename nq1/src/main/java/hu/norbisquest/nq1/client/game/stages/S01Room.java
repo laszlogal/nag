@@ -22,7 +22,9 @@ import hu.norbisquest.nq1.client.factory.NQ1Ids;
 import hu.norbisquest.nq1.client.game.actors.Norbi;
 import hu.norbisquest.nq1.client.game.actors.Norbi.Role;
 import hu.norbisquest.nq1.client.game.interaction.DrawerInteraction;
-import hu.norbisquest.nq1.client.game.interaction.WardrobeInteraction;
+import hu.norbisquest.nq1.client.game.interaction.RoomSession;
+import hu.norbisquest.nq1.client.game.interaction.RoomSession.WardrobeAction;
+import hu.norbisquest.nq1.client.game.interaction.WardrobeInteraction.Step;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +36,7 @@ public class S01Room extends NQ1Stage {
 	private NAGAnimation tvProgram;
 	private Layer tvLayer;
 	private boolean onFloor;
+	private RoomSession roomSession;
 	private static final int TV_PROGRAM_SPEED = 23;
 
 	private class BooksControl extends NQControl {
@@ -216,21 +219,25 @@ public class S01Room extends NQ1Stage {
 
 		@Override
 		public List<Command> onExamine(int x, int y) {
-			return commandsFor(WardrobeInteraction.examine(NQ1Settings.get().isWardrobeOpened(),
-					App.getInventory().has(InventoryModel.Ids.SLEEVE)));
+			return commandsFor(roomSession.beginWardrobeAction(true));
 		}
 
 		@Override
 		public List<Command> onUse(int x, int y) {
-			return commandsFor(WardrobeInteraction.use());
+			return commandsFor(roomSession.beginWardrobeAction(false));
 		}
 
-		private List<Command> commandsFor(List<WardrobeInteraction.Step> steps) {
+		private List<Command> commandsFor(WardrobeAction action) {
+			if (action == null) {
+				return List.of();
+			}
 			Norbi hero = getNorbi();
-			List<Command> commands = new ArrayList<>(steps.size());
-			for (WardrobeInteraction.Step step : steps) {
+			List<Command> commands = new ArrayList<>();
+			commands.add(walkLabel());
+			commands.add(Cmd.wrap(() -> roomSession.arriveAtWardrobe(action)));
+			for (Step step : action.stepsAfterWalk()) {
 				commands.add(switch (step) {
-					case WALK_TO_WARDROBE -> walkLabel();
+					case WALK_TO_WARDROBE -> throw new IllegalStateException("Wardrobe walk is already queued");
 					case LOOK_AT_WARDROBE -> lookHotSpot();
 					case TURN_LEFT -> Cmd.wrap(() -> hero.turnTo(Look.LEFT));
 					case DESCRIBE_BELONGINGS -> hero.sayLine(N01.MY_BELONGINGS);
@@ -240,21 +247,28 @@ public class S01Room extends NQ1Stage {
 					case DESCRIBE_PIGGY_BANK -> hero.sayLine(N01.SLEEVE_WITH_MONEY);
 					case SAY_NEED_PIGGY_BANK -> hero.sayLine(N01.NEED_THIS_NOW);
 					case PLAY_PICKUP_SOUND -> Cmd.playSfx(Common.INSTANCE.take_sfx(), false);
-					case TAKE_PIGGY_BANK -> new TakeCommand(
-							App.getInventory().getFactory().createItem(InventoryModel.Ids.SLEEVE));
+					case TAKE_PIGGY_BANK -> Cmd.wrap(() -> {
+						if (roomSession.applyWardrobeEffect(action, step)) {
+							var inventory = App.getInventory();
+							inventory.put(inventory.getFactory().createItem(InventoryModel.Ids.SLEEVE));
+						}
+					});
 					case RESTORE_POSE -> Cmd.wrap(hero::restoreRole);
 					case PLACE_AT_WARDROBE -> Cmd.wrap(() -> hero.putTo("WARDROBE"));
 					case REACH_FOR_DOOR -> Cmd.wrap(() -> hero.changeAnimation(Norbi.GRAB_LEFT));
 					case TOGGLE_DOOR -> Cmd.wrap(() -> {
-						NQ1Settings settings = NQ1Settings.get();
-						settings.toggleWardrobeDoor();
-						getStageItem(Room.HotSpots.WARDROBE_DOOR).setVisible(settings.isWardrobeOpened());
+						if (roomSession.applyWardrobeEffect(action, step)) {
+							boolean open = roomSession.isWardrobeOpen();
+							NQ1Settings.get().setWardrobeOpened(open);
+							getStageItem(Room.HotSpots.WARDROBE_DOOR).setVisible(open);
+						}
 					});
 					case PLAY_DOOR_SOUND -> Cmd.playSfx(Room.INSTANCE.wardrobe_sound(), false);
 					case PAUSE_AFTER_TOGGLE -> Cmd.pause(5);
 					case STAND_FACING_LEFT -> Cmd.wrap(() -> hero.changeAnimation(Norbi.WALK_LEFT));
 				});
 			}
+			commands.add(Cmd.wrap(() -> roomSession.finishWardrobeAction(action)));
 			return commands;
 		}
 
@@ -315,6 +329,8 @@ public class S01Room extends NQ1Stage {
 
 	@Override
 	protected void onStageReady(boolean isFirst) {
+		roomSession = new RoomSession(NQ1Settings.get().isWardrobeOpened(),
+				App.getInventory().has(InventoryModel.Ids.SLEEVE));
 		Norbi hero = getNorbi();
 		addCommand(Cmd.wrap(() -> hero.setRole(Role.WALK)));
 
@@ -439,6 +455,14 @@ public class S01Room extends NQ1Stage {
     void walkOnFloor() {
 		super.walkOnFloor();
 		onFloor = true;
+	}
+
+	@Override
+	public void clearCommands() {
+		super.clearCommands();
+		if (roomSession != null) {
+			roomSession.cancelWardrobeAction();
+		}
 	}
 
 	@Override

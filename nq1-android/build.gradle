@@ -14,8 +14,9 @@ def roomImages = [
         'images/items/szekrenyajto.png',
         'images/items/01_fiok1.png',
         'images/items/inventory/malacpersely.png',
-        'images/items/inventory/kulcs.png'
-]
+        'images/items/inventory/kulcs.png',
+        'images/norbi/1.png'
+] + (15..28).collect { "images/norbi/${it}.png".toString() }
 
 abstract class StageRoomAssets extends Sync {
     @OutputDirectory
@@ -25,7 +26,7 @@ abstract class StageRoomAssets extends Sync {
 def stageRoomAssets = tasks.register('stageRoomAssets', StageRoomAssets) {
     from(gameAssets) {
         include roomImages
-        eachFile { path = name }
+        eachFile { path = path.startsWith('images/norbi/') ? "norbi/${name}" : name }
         includeEmptyDirs = false
     }
     assetDirectory.set(layout.buildDirectory.dir('generated/room-assets'))
