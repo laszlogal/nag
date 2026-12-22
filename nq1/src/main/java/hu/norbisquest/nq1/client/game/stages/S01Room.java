@@ -10,7 +10,6 @@ import hu.norbisquest.nagbase.game.App;
 import hu.norbisquest.nagbase.game.Settings;
 import hu.norbisquest.nagbase.game.command.Cmd;
 import hu.norbisquest.nagbase.game.command.Cmd.Look;
-import hu.norbisquest.nagbase.game.command.TakeCommand;
 import hu.norbisquest.nagbase.game.target.HotSpot;
 import hu.norbisquest.nagbase.game.walk.WalkPoint;
 import hu.norbisquest.nq1.client.NQ1Settings;
@@ -23,7 +22,7 @@ import hu.norbisquest.nq1.client.game.actors.Norbi;
 import hu.norbisquest.nq1.client.game.actors.Norbi.Role;
 import hu.norbisquest.nq1.client.game.interaction.DrawerInteraction;
 import hu.norbisquest.nq1.client.game.interaction.RoomSession;
-import hu.norbisquest.nq1.client.game.interaction.RoomSession.WardrobeAction;
+import hu.norbisquest.nq1.client.game.interaction.RoomSession.Action;
 import hu.norbisquest.nq1.client.game.interaction.WardrobeInteraction.Step;
 
 import java.util.ArrayList;
@@ -143,40 +142,53 @@ public class S01Room extends NQ1Stage {
 
 		@Override
 		public List<Command> onExamine(int x, int y) {
-			return commandsFor(DrawerInteraction.examineDesk());
+			return commandsFor(roomSession.beginDeskAction(true));
 		}
 
 		@Override
 		public List<Command> onUse(int x, int y) {
-			return commandsFor(DrawerInteraction.useDesk(getStageItem(Room.HotSpots.DRAWER).isVisible()));
+			return commandsFor(roomSession.beginDeskAction(false));
 		}
 
-		protected List<Command> commandsFor(List<DrawerInteraction.Step> steps) {
+		protected List<Command> commandsFor(Action<DrawerInteraction.Step> action) {
+			if (action == null) {
+				return List.of();
+			}
 			Norbi hero = getNorbi();
-			List<Command> commands = new ArrayList<>(steps.size());
-			for (DrawerInteraction.Step step : steps) {
+			List<Command> commands = new ArrayList<>();
+			commands.add(walkLabel());
+			commands.add(Cmd.wrap(() -> roomSession.arrive(action)));
+			for (DrawerInteraction.Step step : action.stepsAfterWalk()) {
 				commands.add(switch (step) {
-					case WALK_TO_DESK -> walkLabel();
+					case WALK_TO_DESK -> throw new IllegalStateException("Desk walk is already queued");
 					case FACE_FRONT -> Cmd.wrap(() -> hero.turnTo(Look.FRONT));
 					case DESCRIBE_DESK -> hero.sayLine(N01.DESK);
 					case SAY_NOTHING_FROM_DESK -> hero.sayLine(N01.NOTHING_FROM_HERE);
 					case REACH_FOR_DRAWER -> Cmd.wrap(() -> hero.changeAnimation(Norbi.GRAB_FRONT));
 					case PLAY_DRAWER_SOUND -> Cmd.playSfx(Room.INSTANCE.drawer_sound(), false);
 					case WAIT_FOR_DRAWER -> Cmd.pause(5);
-					case SHOW_DRAWER, HIDE_DRAWER -> Cmd.setItemVisible(S01Room.this,
-							Room.HotSpots.DRAWER, step == DrawerInteraction.Step.SHOW_DRAWER);
+					case SHOW_DRAWER, HIDE_DRAWER -> Cmd.wrap(() -> {
+						if (roomSession.applyDrawerEffect(action, step)) {
+							getStageItem(Room.HotSpots.DRAWER).setVisible(roomSession.isDrawerOpen());
+						}
+					});
 					case SAY_WHATS_IN_DRAWER -> hero.sayLine(N01.WHATS_IN_DRAWER);
 					case SAY_DRAWER_HAS_CLUTTER -> hero.sayLine(N01.EVERYTHING_I_DONT_NEED);
 					case IDENTIFY_PIGGY_BANK_KEY -> hero.sayLine(N01.KEY_FOR_SLEEVE);
 					case SAY_TAKE_KEY -> hero.sayLine(N01.TAKE_IT);
-					case TAKE_KEY -> new TakeCommand(
-							App.getInventory().getFactory().createItem(InventoryModel.Ids.SLEEVE_KEY));
+					case TAKE_KEY -> Cmd.wrap(() -> {
+						if (roomSession.applyDrawerEffect(action, step)) {
+							var inventory = App.getInventory();
+							inventory.put(inventory.getFactory().createItem(InventoryModel.Ids.SLEEVE_KEY));
+						}
+					});
 					case PLAY_PICKUP_SOUND -> Cmd.playSfx(Common.INSTANCE.take_sfx(), false);
 					case WAIT_FOR_PICKUP -> Cmd.pause(10);
 					case RESET_INTERACTION_MODE -> Cmd.resetMode();
 					case RESTORE_FRONT_POSE -> Cmd.wrap(() -> hero.changeAnimation(Norbi.WALK_FRONT));
 				});
 			}
+			commands.add(Cmd.wrap(() -> roomSession.finishAction(action)));
 			return commands;
 		}
 
@@ -189,13 +201,12 @@ public class S01Room extends NQ1Stage {
 	private class DrawerControl extends DeskControl {
 		@Override
 		public List<Command> onExamine(int x, int y) {
-			return commandsFor(DrawerInteraction.examineDrawer(NQ1Settings.get().isSleeveExamined(),
-					App.getInventory().has(InventoryModel.Ids.SLEEVE_KEY)));
+			return commandsFor(roomSession.beginDrawerAction(true, NQ1Settings.get().isSleeveExamined()));
 		}
 
 		@Override
 		public List<Command> onUse(int x, int y) {
-			return commandsFor(DrawerInteraction.useDrawer());
+			return commandsFor(roomSession.beginDrawerAction(false, false));
 		}
 	}
 
@@ -227,14 +238,14 @@ public class S01Room extends NQ1Stage {
 			return commandsFor(roomSession.beginWardrobeAction(false));
 		}
 
-		private List<Command> commandsFor(WardrobeAction action) {
+		private List<Command> commandsFor(Action<Step> action) {
 			if (action == null) {
 				return List.of();
 			}
 			Norbi hero = getNorbi();
 			List<Command> commands = new ArrayList<>();
 			commands.add(walkLabel());
-			commands.add(Cmd.wrap(() -> roomSession.arriveAtWardrobe(action)));
+			commands.add(Cmd.wrap(() -> roomSession.arrive(action)));
 			for (Step step : action.stepsAfterWalk()) {
 				commands.add(switch (step) {
 					case WALK_TO_WARDROBE -> throw new IllegalStateException("Wardrobe walk is already queued");
@@ -268,7 +279,7 @@ public class S01Room extends NQ1Stage {
 					case STAND_FACING_LEFT -> Cmd.wrap(() -> hero.changeAnimation(Norbi.WALK_LEFT));
 				});
 			}
-			commands.add(Cmd.wrap(() -> roomSession.finishWardrobeAction(action)));
+			commands.add(Cmd.wrap(() -> roomSession.finishAction(action)));
 			return commands;
 		}
 
@@ -330,7 +341,9 @@ public class S01Room extends NQ1Stage {
 	@Override
 	protected void onStageReady(boolean isFirst) {
 		roomSession = new RoomSession(NQ1Settings.get().isWardrobeOpened(),
-				App.getInventory().has(InventoryModel.Ids.SLEEVE));
+				App.getInventory().has(InventoryModel.Ids.SLEEVE),
+				getStageItem(Room.HotSpots.DRAWER).isVisible(),
+				App.getInventory().has(InventoryModel.Ids.SLEEVE_KEY));
 		Norbi hero = getNorbi();
 		addCommand(Cmd.wrap(() -> hero.setRole(Role.WALK)));
 
@@ -461,7 +474,7 @@ public class S01Room extends NQ1Stage {
 	public void clearCommands() {
 		super.clearCommands();
 		if (roomSession != null) {
-			roomSession.cancelWardrobeAction();
+			roomSession.cancelAction();
 		}
 	}
 
